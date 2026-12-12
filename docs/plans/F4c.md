@@ -1,8 +1,8 @@
 # F4c — Dock-loss accounting
 
-Created: 2026-12-12 16:04 -06:00 · Edited: 2026-12-12 16:08 -06:00
+Created: 2026-12-12 16:04 -06:00 · Edited: 2026-12-12 16:25 -06:00
 
-**Status:** built 2026-12-12; review pending · **Milestone:** MVP · **Owner:** agent · **Retrofit of:** F4 · **Delivers:** the counts and notifications FR4, FR6, D27 and D28 already promise
+**Status:** built and reviewed 2026-12-12 (`docs/reviews/F4c.md`, may merge after fixes; all four findings in); the live pull remains the owner's · **Milestone:** MVP · **Owner:** agent · **Retrofit of:** F4 · **Delivers:** the counts and notifications FR4, FR6, D27 and D28 already promise
 
 A defect fix, no gate (CLAUDE.md § Authorization). Found by the session-start adversarial review of 2026-12-12 and by reading the installed app's log. Owner, 2026-12-12: "Start with the f4 retrofit". Three tasks, run serially: all three meet in `AppDelegate` and two share `DockTracker`.
 
@@ -23,6 +23,7 @@ A defect fix, no gate (CLAUDE.md § Authorization). Found by the session-start a
 - A re-dock slower than 30 seconds still logs its early children unmarked. Exact membership needs the dock's Thunderbolt ancestry (D31, v1.5).
 - For 30 seconds after an undock, a different device on the same controller is taken for the dock's (and for as long as it then stays). This loosens C3-T3 by that window; RR20 says so.
 - Lines already in the log are not rewritten. The log is append-only.
+- The app's handling of the launch batch (`AppDelegate.launchBatch`) has no offline test; A3 stays open until it is seen with the dock attached.
 - The dock resetting itself while the Mac is held awake. This retrofit makes the log count those resets correctly; it does not stop them, and nothing in the app can.
 
 ## Mutations
@@ -42,12 +43,14 @@ A defect fix, no gate (CLAUDE.md § Authorization). Found by the session-start a
 
 | Check | Result | How |
 |---|---|---|
-| Whole suite | **pass** — `Executed 76 tests, with 0 failures`; floor raised 70 → 76 | `swift test` |
+| Whole suite | **pass** — `Executed 77 tests, with 0 failures`; floor raised 70 → 77 | `swift test` |
 | The pull, then its four volumes 1.5 s later | **pass** — all four judged the dock's; flush `dockDisconnected(devices: 17, volumes: 4)` | `swift test --filter testVolumesAfterThePullAreTheDocks` |
 | M21 forget at once (the defect) | **killed** — 4 failures / 1 test | `scripts/mutate.sh M21` |
-| M22 marks capped at the ring | **killed** — 2 failures / 1 test. **Escaped first**: the test had 352 counted events, fewer than the ring's 500; it now has 702 | `scripts/mutate.sh M22` |
+| M22 marks capped at the ring | **killed** — 3 failures / 1 test. **Escaped first**: the test had 352 counted events, fewer than the ring's 500; it now has 702 | `scripts/mutate.sh M22` |
 | M23 current file only | **killed** — 1 failure / 1 test | `scripts/mutate.sh M23` |
 | M24 judge the launch batch as it arrives | **killed** — 1 failure / 1 test | `scripts/mutate.sh M24` |
+| M25 restart the clock at every event · M26 never drop a mark (both the reviewer's, both escaped before their tests) | **killed** — 1 failure / 1 test each | `scripts/mutate.sh M25` · `M26` |
+| Launch seed of a 20 MB log, every line inside the day (115,000 lines), release build | 8.3 s, the cost of decoding it once; 169 s before the review's finding 2 was fixed. The real log's busiest day is 752 lines | a scratch test timing `recent(since:atLeast:)`; deleted after |
 | M5, M14, M17 after their lines moved | **killed** — 1, 2 and 4 failures / 1 test | `scripts/mutate.sh M5` · `M14` · `M17` |
 | The installed app's own log, replayed through the new tracker | all 70 `volume.disappeared` lines judged the dock's, where the log marked 28; of 1190 non-launch attaches on the dock's controller, 989 judged the dock's, where the log marked 803 | a scratch test decoding `events.jsonl` with `EventLine.decode` and applying each USB line with its own timestamp; deleted after. Approximate for attaches: registry IDs are not in the log |
 | Debug binary starts and logs | **pass** — `app.launch pid=87132 toggle=on`, then the launch power line | `.build/debug/DockWatch`, four seconds, dock unplugged |

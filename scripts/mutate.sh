@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Created: 2026-10-18 11:14 -05:00 · Edited: 2026-12-12 16:08 -06:00
+# Created: 2026-10-18 11:14 -05:00 · Edited: 2026-12-12 16:26 -06:00
 # Harness `mutate` (C1-T4): apply a named break from the register, run the test that must
 # catch it, restore the file. Exit 0 = caught (the test went red), 1 = ESCAPED (stayed
 # green), 2 = the mutation could not be applied.
@@ -33,9 +33,11 @@ M18|Sources/DockCore/Event.swift|s/Self.plain\(subject\)/subject/|EventStoreTest
 M20|Sources/DockCore/HoldPolicy.swift|s/defaultToggle = true/defaultToggle = false/|HoldPolicyTests/testFreshPolicyHoldsWhenDocked
 M19|Sources/DockCore/EventStore.swift|s/nonBlocking = O_NONBLOCK/nonBlocking: Int32 = 0/|EventStoreTests/testFifoAtLogPathIsRefusedWithoutBlocking
 M21|Sources/DockCore/DockState.swift|s/remember: TimeInterval = 30/remember: TimeInterval = 0/|DockPullFixtureTests/testVolumesAfterThePullAreTheDocks
-M22|Sources/DockCore/EventQuery.swift|s/marks.removeAll \{ \$0.ts < cutoff \}/marks = Array(marks.suffix(capacity))/|EventQueryTests/testCountersSurviveABusyDay
+M22|Sources/DockCore/EventQuery.swift|s/marks.removeFirst\(.*\)$/marks = Array(marks.suffix(capacity))/|EventQueryTests/testCountersSurviveABusyDay
 M23|Sources/DockCore/EventStore.swift|s/\{ \[current, previous\] \}/{ [current] }/|EventStoreTests/testRecentReachesIntoThePreviousFile
 M24|Sources/DockCore/DockState.swift|s/judgesLaunchBatchWhole = true/judgesLaunchBatchWhole = false/|DockPullFixtureTests/testLaunchBatchIsJudgedWhole
+M25|Sources/DockCore/DockState.swift|s/else if emptiedAt == nil \{ emptiedAt = now \}/else { emptiedAt = now }/|DockPullFixtureTests/testUnrelatedEventsDoNotRestartTheClock
+M26|Sources/DockCore/EventQuery.swift|s/marks.removeFirst\(.*\)$/_ = cutoff/|EventQueryTests/testCountersSurviveABusyDay
 M8|Sources/DockCore/EventStore.swift|s/try FileManager.default.moveItem\(at: url, to: rotatedURL\)/try FileManager.default.removeItem(at: url)/|EventStoreTests/testRotationKeepsExactlyOnePreviousFile
 '
 

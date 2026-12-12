@@ -1,4 +1,4 @@
-// Created: 2026-10-18 16:54 -05:00 · Edited: 2026-12-12 16:08 -06:00
+// Created: 2026-10-18 16:54 -05:00 · Edited: 2026-12-12 16:25 -06:00
 // F4-T1 — the recent events and the 24-hour counters the menu shows (FR4, D28). Pure.
 import Foundation
 
@@ -38,7 +38,8 @@ public struct EventQuery: Equatable {
         guard let what = Self.counted(event) else { return }
         marks.append(Mark(ts: event.ts, what: what))
         let cutoff = event.ts.addingTimeInterval(-window)
-        marks.removeAll { $0.ts < cutoff }
+        // Marks arrive in time order, so the stale ones are at the front.
+        marks.removeFirst(marks.firstIndex { $0.ts >= cutoff } ?? marks.count)
     }
 
     /// Newest first.
