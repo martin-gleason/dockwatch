@@ -17,7 +17,7 @@ Named, never numbered (`D2`). **No source read here marks a milestone as the cur
 
 | Milestone | Decisions landing here | Units |
 |---|---|---|
-| MVP | 27 | C1, C3, F1, F2, F3, F4, F4b, F4c, F6, F7 |
+| MVP | 28 | C1, C3, F1, F2, F3, F4, F4b, F4c, F6, F7 |
 | v1.5 | 11 | F8 |
 | — | 0 | F5 |
 
@@ -34,7 +34,7 @@ Status is what the unit's own plan header declares. What has landed in git is de
 | F3 | feature | in progress (gate crossed 2026-10-18, "begin work on f3") | MVP | — | agent | `docs/plans/F3.md` | 3 planned |
 | F4 | feature | built 2026-10-18; review pending | MVP | — | agent | `docs/plans/F4.md` | 3 planned |
 | F4b | feature | built 2026-10-18 | MVP | — | agent | `docs/plans/F4b.md` | 0 planned |
-| F4c | feature | built 2026-12-12; review pending | MVP | — | agent | `docs/plans/F4c.md` | 0 planned |
+| F4c | feature | built and reviewed 2026-12-12 (`docs/reviews/F4c.md`, may merge after fixes; all four findings in); the live pull remains the owner's | MVP | — | agent | `docs/plans/F4c.md` | 0 planned |
 | F5 | feature | built 2026-10-18; reviewed (`docs/reviews/F5.md`); the dock half of the sandbox proof done 2026-10-18 20:45 from the running bundle (A1, below); the login launch itself stays off until D30 (O17) | — | — | — | `docs/plans/F5.md` | 3 planned |
 | F6 | feature | in progress (gate crossed 2026-10-18, "you can begin f6") | MVP | — | agent | `docs/plans/F6.md` | 3 planned |
 | F7 | feature | built 2026-10-18; reviewed (`docs/reviews/F7.md`), fixes landed; the owner's eyes remain (O16) | MVP | — | agent | `docs/plans/F7.md` | 4 planned |
@@ -46,12 +46,12 @@ Counted from the register itself. A register with no rows still gets a line.
 
 | Register | Rows | Open | Unknown | Closed |
 |---|---|---|---|---|
-| Decisions (`D`) | 38 | 1 | 0 | 37 |
+| Decisions (`D`) | 39 | 2 | 0 | 37 |
 | Risks (`RR`) | 21 | 17 | 0 | 4 |
 | Owner items (`O`) | 21 | 5 | 0 | 16 |
-| Agent items (`A`) | 6 | 2 | 0 | 4 |
+| Agent items (`A`) | 6 | 3 | 0 | 3 |
 | Hooks (`H`) | 6 | 2 | 0 | 4 |
-| Mutations (`M`) | 24 | 0 | 0 | 24 |
+| Mutations (`M`) | 26 | 0 | 0 | 26 |
 | Chores (`C`) | 5 | 2 | 1 | 2 |
 | Gates (`G`) | 8 | 0 | 0 | 8 |
 
@@ -62,7 +62,7 @@ Counted from the register itself. A register with no rows still gets a line.
 
 | Register | Status | Count |
 |---|---|---|
-| `D` | proposed | 1 |
+| `D` | proposed | 2 |
 | `D` | ratified | 35 |
 | `D` | superseded | 2 |
 | `RR` | open | 17 |
@@ -72,12 +72,12 @@ Counted from the register itself. A register with no rows still gets a line.
 | `O` | done | 2 |
 | `O` | open | 5 |
 | `A` | closed | 2 |
-| `A` | done | 2 |
-| `A` | open | 2 |
+| `A` | done | 1 |
+| `A` | open | 3 |
 | `H` | built | 4 |
 | `H` | not built | 1 |
 | `H` | open | 1 |
-| `M` | killed | 24 |
+| `M` | killed | 26 |
 | `C` | done | 2 |
 | `C` | open | 1 |
 | `C` | proposed | 1 |
@@ -122,6 +122,7 @@ Every open row in the register. Owner is the row's Owner column where the table 
 | agent L3 2026-10-26: a loss at a wifibt dark wake with no charger drop all night, so the trigger is the dark wake itself, not the charger. 2026-12-12: confirmed by the owner, the dock still resets with the hold on and the Mac awake; seven of 22 resets in a week sit at a display wake (D38, proposed). | RR4 | — | open | The hypothesis is wrong: devices keep dropping with the Mac awake. |
 | human | RR2 | — | open | A docked Mac held awake around the clock: no overnight sleep, idle energy use. |
 | owner | D38 | — | proposed | An experiment, then perhaps an option: hold the display awake too while docked. With the hold on the dock still resets (… |
+| owner | D39 | — | proposed | The dock's controller is remembered for 30 seconds after the last device on it has gone, then forgotten (F4c). C3-T3 for… |
 | owner | O12 | P1 | open | F2 and F3 live checks only the owner can do, with the app running and Keep Dock Awake on: close the lid for a minute (ex… |
 | owner | O14 | P1 | open | F6 live checks only the owner can do, with the dock plugged back in: eject one volume from the menu and reopen the menu … |
 | owner | O15 | P1 | open | F4 live checks only the owner can do, from the installed app with the dock attached: allow notifications when asked at f… |
@@ -129,6 +130,7 @@ Every open row in the register. Owner is the row's Owner column where the table 
 | owner | O19 | P2 | open | Personal-data posture for a public repository (security review 2026-10-18, finding 9): the commit author email on every … |
 | owner | RR18 | — | open | The installed bundle is ad-hoc signed in a user-writable path; same-user code can replace the binary, re-sign, and pass … |
 | owner Second instance night three 2026-10-20→21: coreaudiod audio contexts held idle sleep all night with Music open and silent. Night four: quitting Music at bedtime (coreaudiod released 22:06:41) left DockWatch alone for ten hours, the first clean on night. | RR21 | — | open | Another process holds an idle-sleep assertion across a night, so a sleepless night cannot be credited to the hold. Found… |
+| unassigned | A3 | P2 | open | Dock children that enumerate before the dock's own device are logged without dock=true: at launch (seven of twenty on 20… |
 | unassigned | A5 | P2 | open | The menu's problem line is cleared by the next successful log write, whatever raised it: a failed sleep assertion or a m… |
 | unassigned | A6 | P2 | open | Stale docs (review of 2026-12-12, finding 5): README.md's status line and docs/conventions-local.md's "until C1 closes" … |
 | unassigned | H5 | — | open | Every FR has a test or a named manual check with evidence |
@@ -136,4 +138,4 @@ Every open row in the register. Owner is the row's Owner column where the table 
 
 ---
 
-30 open register rows.
+32 open register rows.

@@ -1,4 +1,4 @@
-// Created: 2026-10-18 16:54 -05:00 · Edited: 2026-12-12 16:08 -06:00
+// Created: 2026-10-18 16:54 -05:00 · Edited: 2026-12-12 16:25 -06:00
 import XCTest
 @testable import DockCore
 
@@ -44,6 +44,7 @@ final class EventQueryTests: XCTestCase {
         XCTAssertEqual(q.counters(now: now), Counters(devicesLost: 700, volumesLost: 0, chargerDrops: 1, wakes: 1))
         q.append(at(-3 * 3600, .systemWake, "system"))   // three hours on: the first two have aged out
         XCTAssertEqual(q.counters(now: now.addingTimeInterval(3 * 3600)), Counters(devicesLost: 700, volumesLost: 0, chargerDrops: 0, wakes: 1))
+        XCTAssertEqual(q.marks.count, 701, "marks older than the window are dropped, so a long uptime does not grow them")
     }
 
     /// D28: only dock devices and volumes count; the launch baseline power line does not.

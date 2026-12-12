@@ -1,4 +1,4 @@
-// Created: 2026-10-18 11:55 -05:00 · Edited: 2026-12-12 16:08 -06:00
+// Created: 2026-10-18 11:55 -05:00 · Edited: 2026-12-12 16:25 -06:00
 // F2-T1 — append-only JSON Lines log with one rotation (FR3, NFR6). Main thread only.
 import Foundation
 
@@ -101,16 +101,24 @@ public final class EventStore {
         let handle = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
         defer { try? handle.close() }
         var start = (try? handle.seekToEnd()) ?? 0
-        var data = Data()
+        // The head of what has been read so far, up to its first newline: a line that began in
+        // a step not read yet. It is joined to that step, so each line is decoded once, whole.
+        var head = Data()
         var events: [Event] = []
         while start > 0 {
             let from = start > 524_288 ? start - 524_288 : 0
             try? handle.seek(toOffset: from)
-            data = ((try? handle.read(upToCount: Int(start - from))) ?? Data()) + data
+            var step = ((try? handle.read(upToCount: Int(start - from))) ?? Data()) + head
             start = from
-            // A step that starts mid-file opens on a torn line, which never decodes (see `tail`).
-            events = String(decoding: data, as: UTF8.self).split(separator: "\n", omittingEmptySubsequences: true)
-                .compactMap { try? EventLine.decode(String($0)) }
+            head = Data()
+            if from > 0 {
+                guard let newline = step.firstIndex(of: UInt8(ascii: "\n")) else { head = step; continue }
+                head = Data(step[..<newline])
+                step = Data(step[step.index(after: newline)...])
+            }
+            // A line that does not decode (a future kind, a torn write) is skipped, as in `tail`.
+            events = String(decoding: step, as: UTF8.self).split(separator: "\n", omittingEmptySubsequences: true)
+                .compactMap { try? EventLine.decode(String($0)) } + events
             if events.count >= n, let oldest = events.first, oldest.ts < cutoff { return (events, true) }
         }
         return (events, false)

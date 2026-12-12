@@ -1,4 +1,4 @@
-// Created: 2026-10-18 17:10 -05:00 · Edited: 2026-12-12 16:08 -06:00
+// Created: 2026-10-18 17:10 -05:00 · Edited: 2026-12-12 16:25 -06:00
 import XCTest
 @testable import DockCore
 
@@ -124,6 +124,17 @@ final class DockPullFixtureTests: XCTestCase {
         tracker.apply(USBEvent(kind: .attached, device: later), at: t0.addingTimeInterval(31))
         XCTAssertNil(tracker.lastKnownDockLocationID, "nothing was on the controller for half a minute")
         XCTAssertFalse(tracker.isOnDock(later, at: t0.addingTimeInterval(32)))
+    }
+
+    /// C3-T3, M25 (F4c review, finding 1): the 30 seconds run from the moment the controller
+    /// empties. Events elsewhere in the meantime, here an iPhone on a built-in port, do not
+    /// start them again.
+    func testUnrelatedEventsDoNotRestartTheClock() {
+        var tracker = pulled().tracker
+        let iphone = USBDeviceDescriptor(vendorID: 0x05ac, productID: 0x12a8, productName: "iPhone", locationID: 0x01100000, registryID: 5)
+        tracker.apply(USBEvent(kind: .attached, device: iphone), at: t0.addingTimeInterval(20))
+        XCTAssertTrue(tracker.isOnDock(usbLocationID: 0x02242000, at: t0.addingTimeInterval(29)))
+        XCTAssertFalse(tracker.isOnDock(usbLocationID: 0x02242000, at: t0.addingTimeInterval(31)))
     }
 
     /// FR4, FR6, D27, D28, M21 (F4c): DiskArbitration reports the volumes of a dock loss after
