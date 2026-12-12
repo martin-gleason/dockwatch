@@ -1,4 +1,4 @@
-// Created: 2026-10-18 11:55 -05:00 · Edited: 2026-10-26 11:47 -05:00
+// Created: 2026-10-18 11:55 -05:00 · Edited: 2026-12-12 16:08 -06:00
 import XCTest
 @testable import DockCore
 
@@ -208,5 +208,32 @@ final class EventStoreTests: XCTestCase {
         XCTAssertNil(store.lastError, "rotation happened")
         let attrs = try FileManager.default.attributesOfItem(atPath: store.rotatedURL.path)
         XCTAssertEqual(attrs[.type] as? FileAttributeType, .typeRegular, "the link was replaced by the rotated file")
+    }
+
+    /// FR4 (F4c): the launch seed is every event of the window and at least the last n, however
+    /// many lines that is; `tail` alone stopped at 500 lines.
+    func testRecentCoversTheWindowAndAtLeastN() throws {
+        let store = EventStore(directory: dir)
+        let now = Date(timeIntervalSince1970: 1_760_000_000)
+        for i in 0..<900 { store.append(Event(ts: now.addingTimeInterval(TimeInterval(i - 900) * 120), kind: .usbDetached, subject: "\(i)", detail: ["dock": "true"])) }
+        let day = store.recent(since: now.addingTimeInterval(-24 * 3600), atLeast: 500)
+        XCTAssertEqual(day.count, 720, "one event every two minutes for 24 hours")
+        XCTAssertEqual(day.first?.subject, "180"); XCTAssertEqual(day.last?.subject, "899")
+        XCTAssertEqual(store.recent(since: now.addingTimeInterval(-600), atLeast: 500).count, 500, "a quiet window still gives the timeline its lines")
+        XCTAssertEqual(EventQuery(seed: day).counters(now: now).devicesLost, 720)
+    }
+
+    /// FR4, NFR6, M23 (F4c): after a rotation inside the last day, the window's older events
+    /// are in the previous file, and the seed reads on into it.
+    func testRecentReachesIntoThePreviousFile() throws {
+        let store = EventStore(directory: dir, maxBytes: 2_000)
+        let now = Date(timeIntervalSince1970: 1_760_000_000)
+        for i in 0..<30 { store.append(Event(ts: now.addingTimeInterval(TimeInterval(i - 30) * 60), kind: .systemWake, subject: "\(i)")) }
+        let current = try lines(store.url).count
+        XCTAssertTrue(FileManager.default.fileExists(atPath: store.rotatedURL.path))
+        let both = current + (try lines(store.rotatedURL).count)
+        XCTAssertGreaterThan(both, current)
+        XCTAssertEqual(store.recent(since: now.addingTimeInterval(-24 * 3600), atLeast: 5).count, both)
+        XCTAssertEqual(store.recent(since: now.addingTimeInterval(-90), atLeast: 1).map(\.subject), ["29"], "and stops in the current file when that reaches back far enough")
     }
 }
