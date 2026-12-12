@@ -1,6 +1,6 @@
 # Keep Dock Awake — the overnight experiment
 
-Created: 2026-10-19 08:48 -05:00 · Edited: 2026-12-12 16:30 -06:00
+Created: 2026-10-19 08:48 -05:00 · Edited: 2026-12-12 16:41 -06:00
 
 **What this is.** The record of every night the hold is tested, the protocol the nights
 follow (D35), and the rule that decides what the nights mean, written down before the
@@ -307,6 +307,30 @@ The series settled that the hold stops the sleep loop. It did not settle RR4: wi
 **What is not known:** whether the reset comes from the display link, from the Mac's own USB or Thunderbolt power management on user activity, or from the dock; what the 12 follow-on resets are.
 
 **The tests that would settle it** are D38 (proposed), and neither needs a build. Arm A: days with display sleep prevented while docked (`caffeinate -d`, or the Dell kept awake) against days without, counting dock resets per display wake. Arm B: days with the Dell's cable out of the dock; if the resets at display wake stop, it is the Dell's link and not display sleep as such. The decision rules belong in the register before the first day, as D35's were.
+
+## Arm B — the Dell off the dock (pre-registered 2026-12-12, before the run)
+
+D38, ratified 2026-12-12. Owner: "From today, 12/12 to 12/15, we'll run Arm B."
+
+**The question:** does the dock still reset at a display wake when the Dell's link does not run through the dock?
+
+**Set-up, held for the whole run:** the Dell's cable out of the dock (on the Mac's own port, or unplugged; the owner says which and it is written here before the count); the dock attached with its usual drives; Keep Dock Awake on; `displaysleep` left at 3 minutes; no `caffeinate -d`. The run starts when the dock is plugged back in and ends 2026-12-15 at bedtime.
+
+**The count:** `python3 scripts/display_wake_resets.py --since "<start>"`. A *hit* is a display wake while docked with a detach of the dock's own device within 6 seconds. Wakes after less than 2 minutes of display sleep are not counted (the baseline week had one, with no reset).
+
+**Baseline:** 7 hits in 17 display wakes while docked, 2026-12-05 to 12-12, the Dell on the dock.
+
+**Valid** when there are at least 9 counted display wakes while docked. If nothing had changed, 9 wakes with no hit would happen about one time in a hundred (0.59 to the ninth). Fewer than 9 by the end: the run is extended, not read.
+
+**The rules, fixed now:**
+
+- **B1 — 0 hits in 9 or more wakes:** the trigger is the Dell's link through the dock. The cure is where the Dell is plugged, not the app; no display option is built. Arm A is then only worth running if the owner wants the Dell back on the dock.
+- **B2 — 3 or more hits in 9 (or the baseline's share in a longer run):** the Dell's link is not the trigger. Arm A runs next, with the Dell wherever the owner prefers.
+- **B3 — 1 or 2 hits:** not read. Extend to 17 wakes and compare the share with 7 of 17.
+
+**Also written down, not decided on:** every dock reset in the run that is not at a display wake, with its time. Arm B cannot explain those; if they are the bulk of what remains, that is its own finding.
+
+**What would spoil the run:** the Dell back on the dock at any point; `caffeinate -d` or another holder of display sleep for most of a day (`pmset -g assertions`); the dock unplugged for most of the run. Each is recorded, and a spoiled stretch is cut from the window, not argued about.
 
 ## Questions for the owner
 

@@ -46,9 +46,9 @@ Counted from the register itself. A register with no rows still gets a line.
 
 | Register | Rows | Open | Unknown | Closed |
 |---|---|---|---|---|
-| Decisions (`D`) | 39 | 2 | 0 | 37 |
+| Decisions (`D`) | 39 | 0 | 0 | 39 |
 | Risks (`RR`) | 21 | 17 | 0 | 4 |
-| Owner items (`O`) | 21 | 5 | 0 | 16 |
+| Owner items (`O`) | 22 | 6 | 0 | 16 |
 | Agent items (`A`) | 6 | 3 | 0 | 3 |
 | Hooks (`H`) | 6 | 2 | 0 | 4 |
 | Mutations (`M`) | 26 | 0 | 0 | 26 |
@@ -62,15 +62,14 @@ Counted from the register itself. A register with no rows still gets a line.
 
 | Register | Status | Count |
 |---|---|---|
-| `D` | proposed | 2 |
-| `D` | ratified | 35 |
+| `D` | ratified | 37 |
 | `D` | superseded | 2 |
 | `RR` | open | 17 |
 | `RR` | rejected | 1 |
 | `RR` | resolved | 3 |
 | `O` | closed | 14 |
 | `O` | done | 2 |
-| `O` | open | 5 |
+| `O` | open | 6 |
 | `A` | closed | 2 |
 | `A` | done | 1 |
 | `A` | open | 3 |
@@ -121,13 +120,12 @@ Every open row in the register. Owner is the row's Owner column where the table 
 | agent | RR20 | — | open | Dock identity is vendor and product ID only and membership is the controller byte, never cleared; a programmable USB dev… |
 | agent L3 2026-10-26: a loss at a wifibt dark wake with no charger drop all night, so the trigger is the dark wake itself, not the charger. 2026-12-12: confirmed by the owner, the dock still resets with the hold on and the Mac awake; seven of 22 resets in a week sit at a display wake (D38, proposed). | RR4 | — | open | The hypothesis is wrong: devices keep dropping with the Mac awake. |
 | human | RR2 | — | open | A docked Mac held awake around the clock: no overnight sleep, idle energy use. |
-| owner | D38 | — | proposed | An experiment, then perhaps an option: hold the display awake too while docked. With the hold on the dock still resets (… |
-| owner | D39 | — | proposed | The dock's controller is remembered for 30 seconds after the last device on it has gone, then forgotten (F4c). C3-T3 for… |
 | owner | O12 | P1 | open | F2 and F3 live checks only the owner can do, with the app running and Keep Dock Awake on: close the lid for a minute (ex… |
 | owner | O14 | P1 | open | F6 live checks only the owner can do, with the dock plugged back in: eject one volume from the menu and reopen the menu … |
 | owner | O15 | P1 | open | F4 live checks only the owner can do, from the installed app with the dock attached: allow notifications when asked at f… |
 | owner | O16 | P1 | open | F7 live checks only the owner can do, from a rebuilt installed app (scripts/build-app.sh --install): the ring in the men… |
 | owner | O19 | P2 | open | Personal-data posture for a public repository (security review 2026-10-18, finding 9): the commit author email on every … |
+| owner | O22 | P0 | open | Run Arm B of D38, 2026-12-12 to 2026-12-15 (docs/learnings/keep-awake-experiment.md § Arm B): the Dell off the dock, eve… |
 | owner | RR18 | — | open | The installed bundle is ad-hoc signed in a user-writable path; same-user code can replace the binary, re-sign, and pass … |
 | owner Second instance night three 2026-10-20→21: coreaudiod audio contexts held idle sleep all night with Music open and silent. Night four: quitting Music at bedtime (coreaudiod released 22:06:41) left DockWatch alone for ten hours, the first clean on night. | RR21 | — | open | Another process holds an idle-sleep assertion across a night, so a sleepless night cannot be credited to the hold. Found… |
 | unassigned | A3 | P2 | open | Dock children that enumerate before the dock's own device are logged without dock=true: at launch (seven of twenty on 20… |
@@ -138,4 +136,4 @@ Every open row in the register. Owner is the row's Owner column where the table 
 
 ---
 
-32 open register rows.
+31 open register rows.
