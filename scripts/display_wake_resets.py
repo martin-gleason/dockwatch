@@ -1,17 +1,23 @@
 #!/usr/bin/env python3
-# Created: 2026-12-12 16:10 -06:00 · Edited: 2026-12-12 16:10 -06:00
+# Created: 2026-12-12 16:10 -06:00 · Edited: 2026-12-12 16:41 -06:00
 """Do the dock's resets coincide with the display waking? (RR4, learnings 2026-12-12)
 
-    python3 scripts/display_wake_resets.py [events.jsonl]
+    python3 scripts/display_wake_resets.py [--since "2026-12-12 18:00"] [events.jsonl]
 
 Reads the app's log (default: the installed app's container log) and `pmset -g log`, which
 keeps about a week. Prints every detach of the dock's own USB device inside the power log's
 span, with the nearest "Display is turned on" line, then how many display wakes while docked
-had a dock detach within 6 seconds. Read-only.
+had a dock detach within 6 seconds. `--since` (local time) counts only from then on, for a
+run that starts inside the week the power log holds. Read-only.
 """
 import bisect, datetime as dt, json, os, re, subprocess, sys
 
-log = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser(
+args = sys.argv[1:]
+since = None
+if args[:1] == ["--since"]:
+    since = dt.datetime.strptime(args[1], "%Y-%m-%d %H:%M").astimezone()
+    args = args[2:]
+log = args[0] if args else os.path.expanduser(
     "~/Library/Containers/com.martingleason.dockwatch/Data/Library/Logs/DockWatch/events.jsonl")
 DOCK, NEAR = "Thunderbolt 4 Dock", 6
 on, off, first = [], [], None
@@ -20,6 +26,8 @@ for line in subprocess.run(["pmset", "-g", "log"], capture_output=True, text=Tru
     if not m:
         continue
     t = dt.datetime.strptime(m[1] + m[2], "%Y-%m-%d %H:%M:%S%z")
+    if since and t < since:
+        continue
     first = first or t
     if "Display is turned on" in m[3]:
         on.append(t)
