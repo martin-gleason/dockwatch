@@ -1,6 +1,6 @@
 # Keep Dock Awake — the overnight experiment
 
-Created: 2026-10-19 08:48 -05:00 · Edited: 2026-10-26 11:21 -05:00
+Created: 2026-10-19 08:48 -05:00 · Edited: 2026-12-12 16:11 -06:00
 
 **What this is.** The record of every night the hold is tested, the protocol the nights
 follow (D35), and the rule that decides what the nights mean, written down before the
@@ -289,6 +289,22 @@ grep -E '"ts":"2026-10-2[0]T0[0-9]|"ts":"2026-10-20T0[2-9]' "$L" | grep -E 'deta
 
 The classifier that produced the drop table above (two-second grouping, dock pull and
 charger loss excluded) is what C4 turns into `scripts/night_report.sh`.
+
+## After the series: the dock resets when the display wakes (2026-12-12, a correlation, not yet tested)
+
+The series settled that the hold stops the sleep loop. It did not settle RR4: with the hold on and the Mac never asleep, the dock's whole USB tree still drops and returns by itself, usually 4.2 to 4.3 seconds later, with no charger event. The app's log shows it; the owner confirmed it on 2026-12-12 ("the dock still drops when held").
+
+`python3 scripts/display_wake_resets.py`, run 2026-12-12 16:15, over the week `pmset -g log` still holds (from 2026-12-05 16:11):
+
+- 22 detaches of the dock's own device. Seven fall within 6 seconds of a "Display is turned on" line, after the display had been off between 4 and 783 minutes. Each of those is the first detach after a quiet stretch.
+- Of the 15 others, twelve follow one of those seven within minutes (the cluster of 2026-12-06 10:13–10:19 and 11:11, and 2026-12-12 09:40:52), two are a pull on 2026-12-07 18:07, and one is the pull at 15:50 today.
+- Seen from the other side: 17 display wakes while docked, 7 with a dock detach within 6 seconds.
+
+**What this is and is not.** It is a correlation in one week of one log, read after the fact. It has not been tested by changing anything, so it is a hypothesis: *the dock resets at the moment the display wakes from display sleep*. Ten display wakes did not reset it, so display wake is not sufficient. The app's hold leaves display sleep alone by design (FR5, D3), with `displaysleep` at 3 minutes, so the display sleeps and wakes many times a day while the Mac stays awake.
+
+**What is not known:** whether an external display on the dock is involved (the dock was unplugged when this was written); whether the reset comes from the display link, from the Mac's own USB or Thunderbolt power management on user activity, or from the dock; what the 12 follow-on resets are.
+
+**The test that would settle it** is D38 (proposed): a run of days with display sleep also prevented while docked, against a run without, counting dock resets per display wake. The decision rules belong in the register before the first day, as D35's were.
 
 ## Questions for the owner
 
