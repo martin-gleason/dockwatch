@@ -1,6 +1,6 @@
 # Keep Dock Awake — the overnight experiment
 
-Created: 2026-10-19 08:48 -05:00 · Edited: 2026-12-12 16:11 -06:00
+Created: 2026-10-19 08:48 -05:00 · Edited: 2026-12-12 16:30 -06:00
 
 **What this is.** The record of every night the hold is tested, the protocol the nights
 follow (D35), and the rule that decides what the nights mean, written down before the
@@ -302,9 +302,11 @@ The series settled that the hold stops the sleep loop. It did not settle RR4: wi
 
 **What this is and is not.** It is a correlation in one week of one log, read after the fact. It has not been tested by changing anything, so it is a hypothesis: *the dock resets at the moment the display wakes from display sleep*. Ten display wakes did not reset it, so display wake is not sufficient. The app's hold leaves display sleep alone by design (FR5, D3), with `displaysleep` at 3 minutes, so the display sleeps and wakes many times a day while the Mac stays awake.
 
-**What is not known:** whether an external display on the dock is involved (the dock was unplugged when this was written); whether the reset comes from the display link, from the Mac's own USB or Thunderbolt power management on user activity, or from the dock; what the 12 follow-on resets are.
+**The owner, 2026-12-12:** "An external display is connected via the dock. It is a Dell connected to the dock via USB-C." So a display wake is also the Dell waking and its link through the dock coming back up. In the five display-wake resets looked at, no device on the dock moves in the five minutes before; the whole USB tree goes inside 20 ms, the dock's own device included. That fits the dock's link resetting as a whole, not the monitor's hub dropping first. Still a hypothesis.
 
-**The test that would settle it** is D38 (proposed): a run of days with display sleep also prevented while docked, against a run without, counting dock resets per display wake. The decision rules belong in the register before the first day, as D35's were.
+**What is not known:** whether the reset comes from the display link, from the Mac's own USB or Thunderbolt power management on user activity, or from the dock; what the 12 follow-on resets are.
+
+**The tests that would settle it** are D38 (proposed), and neither needs a build. Arm A: days with display sleep prevented while docked (`caffeinate -d`, or the Dell kept awake) against days without, counting dock resets per display wake. Arm B: days with the Dell's cable out of the dock; if the resets at display wake stop, it is the Dell's link and not display sleep as such. The decision rules belong in the register before the first day, as D35's were.
 
 ## Questions for the owner
 
