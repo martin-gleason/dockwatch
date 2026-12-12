@@ -1,4 +1,4 @@
-// Created: 2026-10-18 11:55 -05:00 · Edited: 2026-10-18 20:05 -05:00
+// Created: 2026-10-18 11:55 -05:00 · Edited: 2026-12-12 16:08 -06:00
 // F2-T1 — append-only JSON Lines log with one rotation (FR3, NFR6). Main thread only.
 import Foundation
 
@@ -69,11 +69,51 @@ public final class EventStore {
         let start = size > 524_288 ? size - 524_288 : 0
         try? handle.seek(toOffset: start)
         let data = (try? handle.readToEnd()) ?? Data()
-        var lines = String(decoding: data, as: UTF8.self).split(separator: "\n", omittingEmptySubsequences: true)
+        let lines = String(decoding: data, as: UTF8.self).split(separator: "\n", omittingEmptySubsequences: true)
         // A window that starts mid-file usually opens on a torn line; a torn line never decodes,
         // so the compactMap drops it, and a whole first line is kept. Nothing is removed on a
         // guess (security review 2026-10-18, finding 6).
         return lines.suffix(n).compactMap { try? EventLine.decode(String($0)) }
+    }
+
+    /// Every event since `cutoff`, and at least the last `n`, oldest first: what the menu's
+    /// 24-hour counters and its timeline need at launch (FR4, F4c). Read backwards from the
+    /// end of the log in 512 KB steps, and on into the previous file when the current one
+    /// does not reach back far enough (a rotation inside the last day).
+    public func recent(since cutoff: Date, atLeast n: Int) -> [Event] {
+        var out: [Event] = []
+        for file in Self.seedFiles(url, rotatedURL) {
+            let (events, reachedBack) = read(file, since: cutoff, atLeast: n - out.count)
+            out = events + out
+            if reachedBack { break }
+        }
+        let firstInWindow = out.firstIndex { $0.ts >= cutoff } ?? out.count
+        return Array(out[min(firstInWindow, max(0, out.count - n))...])
+    }
+
+    /// The current file, then the previous one. M23 drops the second.
+    static func seedFiles(_ current: URL, _ previous: URL) -> [URL] { [current, previous] }
+
+    /// The events at the end of `file`, back to the first step that holds `n` events and one
+    /// older than `cutoff`. False when the start of the file was reached without that.
+    private func read(_ file: URL, since cutoff: Date, atLeast n: Int) -> (events: [Event], reachedBack: Bool) {
+        guard let fd = try? openRegularFile(O_RDONLY, path: file.path) else { return ([], false) }
+        let handle = FileHandle(fileDescriptor: fd, closeOnDealloc: true)
+        defer { try? handle.close() }
+        var start = (try? handle.seekToEnd()) ?? 0
+        var data = Data()
+        var events: [Event] = []
+        while start > 0 {
+            let from = start > 524_288 ? start - 524_288 : 0
+            try? handle.seek(toOffset: from)
+            data = ((try? handle.read(upToCount: Int(start - from))) ?? Data()) + data
+            start = from
+            // A step that starts mid-file opens on a torn line, which never decodes (see `tail`).
+            events = String(decoding: data, as: UTF8.self).split(separator: "\n", omittingEmptySubsequences: true)
+                .compactMap { try? EventLine.decode(String($0)) }
+            if events.count >= n, let oldest = events.first, oldest.ts < cutoff { return (events, true) }
+        }
+        return (events, false)
     }
 
     private func endsWithNewline(_ fd: Int32) throws -> Bool {
@@ -95,8 +135,8 @@ public final class EventStore {
     /// link is out of scope: only the same user can make one, and that user can write the
     /// target directly. `O_NONBLOCK` is what keeps a FIFO from blocking `open` before `fstat`
     /// can refuse it; a regular file ignores the flag. The caller closes the descriptor.
-    private func openRegularFile(_ flags: Int32) throws -> Int32 {
-        let fd = open(url.path, flags | Self.noFollow | Self.nonBlocking, 0o644)
+    private func openRegularFile(_ flags: Int32, path: String? = nil) throws -> Int32 {
+        let fd = open(path ?? url.path, flags | Self.noFollow | Self.nonBlocking, 0o644)
         guard fd >= 0 else { throw StoreError.open(errno: errno) }
         var st = stat()
         guard fstat(fd, &st) == 0, (st.st_mode & S_IFMT) == S_IFREG else {

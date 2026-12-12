@@ -1,4 +1,4 @@
-// Created: 2026-10-18 11:20 -05:00 · Edited: 2026-10-26 19:58 -05:00
+// Created: 2026-10-18 11:20 -05:00 · Edited: 2026-12-12 16:08 -06:00
 // F1-T4 / F2-T4 / F3-T3 / F6-T3 — wires the monitors to the tracker, the store, the hold, the ejector and the status item.
 import AppKit
 import DockCore
@@ -23,6 +23,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var losses = LossCoalescer()
     private let notifier = LossNotifier()
     private var asleep = false
+    /// Non-nil only while the USB monitor is starting: the devices already present.
+    private var launchBatch: [USBEvent]?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = StatusItemController()
@@ -34,7 +36,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem.onToggleLaunchAtLogin = { [weak self] in self?.toggleLaunchAtLogin() }
         statusItem.countersText = { [weak self] in self?.countersText() ?? "" }
         statusItem.timelineLines = { [weak self] in self?.query.recent(20).map(\.menuLine) ?? [] }
-        query = EventQuery(seed: store.tail(500))   // FR4: the menu knows the recent past at launch
+        // FR4: the menu knows the recent past at launch — the whole 24 hours the counters cover,
+        // not only the last 500 lines (F4c).
+        query = EventQuery(seed: store.recent(since: Date().addingTimeInterval(-24 * 3600), atLeast: 500))
         notifier.requestPermissionOnce()
         statusItem.setLaunchAtLogin(on: LaunchAtLogin.isEnabled, available: LaunchAtLogin.isAvailable)
 
@@ -54,7 +58,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         volumes = VolumeMonitor { [weak self] in self?.handle($0) }
         sleep = SleepMonitor { [weak self] in self?.handle($0) }
         power = PowerMonitor { [weak self] in self?.handle($0) }
+        // The devices already present arrive inside `start()`; they are held, applied to the
+        // tracker together and judged after, so the order IOKit lists them in does not decide
+        // which are the dock's (A3, F4c).
+        launchBatch = []
         start("USB monitor") { try usb.start() }
+        let batch = launchBatch ?? []
+        launchBatch = nil
+        let wasDocked = tracker.state == .docked
+        for (e, onDock) in zip(batch, tracker.prime(batch)) { record(e, onDock: onDock) }
+        if (tracker.state == .docked) != wasDocked { apply(policy.apply(.dockChanged(tracker.state == .docked))) }
         start("volume monitor") { try volumes.start() }
         start("sleep monitor") { try sleep.start() }
         start("power monitor") { try power.start() }
@@ -130,12 +143,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         notifier.post(flush)
     }
 
-    /// Volumes: by the disk's USB location against the dock's controller, current or last known (F4b).
-    private func isOnDock(_ location: UInt32?) -> Bool {
-        guard let location, let dock = tracker.dockLocationID ?? tracker.lastKnownDockLocationID else { return false }
-        return DockMembership.isOnDock(usbLocationID: location, dockLocationID: dock)
-    }
-
     private func scheduleLossFlush() {
         DispatchQueue.main.asyncAfter(deadline: .now() + losses.window) { [weak self] in self?.flushLosses() }
     }
@@ -192,18 +199,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         log("\(event.kind.rawValue) \(event.subject) \(event.detail.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " "))")
     }
 
-    private func handle(_ e: USBEvent) {
+    /// One USB line in the log. Returns the name the loss notification uses.
+    @discardableResult
+    private func record(_ e: USBEvent, onDock: Bool) -> String {
         var detail = ["vendor": String(format: "0x%04x", e.device.vendorID),
                       "product": String(format: "0x%04x", e.device.productID),
                       "location": String(format: "0x%08x", e.device.locationID)]
         if e.initial { detail["initial"] = "true" }
-        // Judged by DockCore, before the tracker moves, against the dock's controller current or
-        // last known, so the children that terminate after the dock device still count (F4b).
-        let isDockItself = tracker.identity.matches(e.device)
-        let onDock = tracker.isOnDock(e.device)
         if onDock { detail["dock"] = "true" }
         let name = e.device.productName ?? String(format: "%04x:%04x", e.device.vendorID, e.device.productID)
         record(Event(kind: e.kind == .attached ? .usbAttached : .usbDetached, subject: name, detail: detail))
+        return name
+    }
+
+    private func handle(_ e: USBEvent) {
+        if e.initial, launchBatch != nil { launchBatch?.append(e); return }
+        // Judged by DockCore, before the tracker moves, against the dock's controller current or
+        // remembered, so the children that terminate after the dock device still count (F4b).
+        let isDockItself = tracker.identity.matches(e.device)
+        let onDock = tracker.isOnDock(e.device)
+        let name = record(e, onDock: onDock)
         if tracker.apply(e) {
             apply(policy.apply(.dockChanged(tracker.state == .docked)))
             if tracker.state == .undocked, !asleep, losses.dockDetached() { scheduleLossFlush() }
@@ -227,7 +242,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let m = e.volume.model { detail["model"] = m }
         if let l = e.volume.usbLocationID { detail["usbLocation"] = String(format: "0x%08x", l) }
         if e.initial { detail["initial"] = "true" }
-        let onDock = isOnDock(e.volume.usbLocationID)
+        // By the disk's USB location against the dock's controller, current or remembered: the
+        // volumes of a dock loss arrive after its last USB device (F4c).
+        let onDock = tracker.isOnDock(usbLocationID: e.volume.usbLocationID)
         if onDock { detail["dock"] = "true" }
         record(Event(kind: kind, subject: e.volume.name, detail: detail))
         if e.kind == .disappeared, onDock { noteLoss(.volume(e.volume.name)) }

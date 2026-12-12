@@ -1,4 +1,4 @@
-// Created: 2026-10-18 16:54 -05:00 · Edited: 2026-10-18 17:10 -05:00
+// Created: 2026-10-18 16:54 -05:00 · Edited: 2026-12-12 16:08 -06:00
 import XCTest
 @testable import DockCore
 
@@ -30,6 +30,20 @@ final class EventQueryTests: XCTestCase {
         q.append(at(23 * 3600, .systemWake))           // inside
         q.append(at(2 * 3600, .usbDetached, "kbd", ["dock": "true"]))
         XCTAssertEqual(q.counters(now: now), Counters(devicesLost: 1, volumesLost: 0, chargerDrops: 0, wakes: 1))
+    }
+
+    /// FR4, M22 (F4c): the counters cover the whole window on a day with more events than the
+    /// ring holds. 2026-10-20 had 752 events in 24 hours and the menu read 177 devices lost
+    /// where the log held 283.
+    func testCountersSurviveABusyDay() {
+        var q = EventQuery(capacity: 500)
+        q.append(at(23 * 3600, .powerDisconnected, "Battery Power", ["lastWatts": "90"]))
+        q.append(at(22 * 3600, .systemWake, "system"))
+        for i in 0..<700 { q.append(at(TimeInterval(20 * 3600 - i), .usbDetached, "SATA Bridge", ["dock": "true"])) }
+        XCTAssertEqual(q.events.count, 500, "the timeline's ring is still bounded")
+        XCTAssertEqual(q.counters(now: now), Counters(devicesLost: 700, volumesLost: 0, chargerDrops: 1, wakes: 1))
+        q.append(at(-3 * 3600, .systemWake, "system"))   // three hours on: the first two have aged out
+        XCTAssertEqual(q.counters(now: now.addingTimeInterval(3 * 3600)), Counters(devicesLost: 700, volumesLost: 0, chargerDrops: 0, wakes: 1))
     }
 
     /// D28: only dock devices and volumes count; the launch baseline power line does not.

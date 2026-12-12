@@ -1,4 +1,4 @@
-// Created: 2026-10-18 16:54 -05:00 · Edited: 2026-10-18 17:10 -05:00
+// Created: 2026-10-18 16:54 -05:00 · Edited: 2026-12-12 16:08 -06:00
 // F4-T1 — the recent events and the 24-hour counters the menu shows (FR4, D28). Pure.
 import Foundation
 
@@ -12,20 +12,33 @@ public struct Counters: Equatable {
     }
 }
 
-/// A bounded ring of the most recent events, seeded from the log's tail at launch and fed
-/// by every event recorded since.
+/// A bounded ring of the most recent events for the timeline, and one mark per counted
+/// event for the 24-hour counters. Seeded from the log at launch and fed by every event
+/// recorded since. The marks are pruned by time, never by the ring's size: a busy day has
+/// more than `capacity` events, and the counters must still see all of it (F4c).
 public struct EventQuery: Equatable {
-    public let capacity: Int
-    public private(set) var events: [Event] = []
+    enum Counted: Equatable { case device, volume, charger, wake }
+    struct Mark: Equatable { let ts: Date; let what: Counted }
 
-    public init(capacity: Int = 500, seed: [Event] = []) {
+    public let capacity: Int
+    /// How far back the counters can be asked to look.
+    public let window: TimeInterval
+    public private(set) var events: [Event] = []
+    private(set) var marks: [Mark] = []
+
+    public init(capacity: Int = 500, window: TimeInterval = 24 * 3600, seed: [Event] = []) {
         self.capacity = capacity
+        self.window = window
         for e in seed { append(e) }
     }
 
     public mutating func append(_ event: Event) {
         events.append(event)
         if events.count > capacity { events.removeFirst(events.count - capacity) }
+        guard let what = Self.counted(event) else { return }
+        marks.append(Mark(ts: event.ts, what: what))
+        let cutoff = event.ts.addingTimeInterval(-window)
+        marks.removeAll { $0.ts < cutoff }
     }
 
     /// Newest first.
@@ -35,17 +48,27 @@ public struct EventQuery: Equatable {
 
     /// D28: devices lost = USB detaches on the dock; volumes lost = unclean disappearances on
     /// the dock; charger drops = disconnects that were not the launch baseline; wakes = full
-    /// wakes (dark wakes are not observable, D18). The window is by event time, not position (M5).
+    /// wakes (dark wakes are not observable, D18).
+    static func counted(_ e: Event) -> Counted? {
+        switch e.kind {
+        case .usbDetached where e.detail["dock"] == "true": return .device
+        case .volumeDisappeared where e.detail["dock"] == "true": return .volume
+        case .powerDisconnected where e.detail["initial"] != "true": return .charger
+        case .systemWake: return .wake
+        default: return nil
+        }
+    }
+
+    /// The window is by event time, not position (M5), and no longer than `window`.
     public func counters(window: TimeInterval = 24 * 3600, now: Date = Date()) -> Counters {
         let cutoff = now.addingTimeInterval(-window)
         var c = Counters()
-        for e in events where e.ts >= cutoff {
-            switch e.kind {
-            case .usbDetached where e.detail["dock"] == "true": c.devicesLost += 1
-            case .volumeDisappeared where e.detail["dock"] == "true": c.volumesLost += 1
-            case .powerDisconnected where e.detail["initial"] != "true": c.chargerDrops += 1
-            case .systemWake: c.wakes += 1
-            default: break
+        for m in marks where m.ts >= cutoff {
+            switch m.what {
+            case .device: c.devicesLost += 1
+            case .volume: c.volumesLost += 1
+            case .charger: c.chargerDrops += 1
+            case .wake: c.wakes += 1
             }
         }
         return c
