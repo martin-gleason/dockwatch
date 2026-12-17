@@ -1,6 +1,6 @@
 # F4c — Dock-loss accounting
 
-Created: 2026-12-12 16:04 -06:00 · Edited: 2026-12-16 20:02 -06:00
+Created: 2026-12-12 16:04 -06:00 · Edited: 2026-12-16 20:05 -06:00
 
 **Status:** built and reviewed 2026-12-12 (`docs/reviews/F4c.md`, may merge after fixes; all four findings in); the live pull remains the owner's · **Milestone:** MVP · **Owner:** agent · **Retrofit of:** F4 · **Delivers:** the counts and notifications FR4, FR6, D27 and D28 already promise
 
@@ -54,9 +54,10 @@ A defect fix, no gate (CLAUDE.md § Authorization). Found by the session-start a
 | M5, M14, M17 after their lines moved | **killed** — 1, 2 and 4 failures / 1 test | `scripts/mutate.sh M5` · `M14` · `M17` |
 | The installed app's own log, replayed through the new tracker | all 70 `volume.disappeared` lines judged the dock's, where the log marked 28; of 1190 non-launch attaches on the dock's controller, 989 judged the dock's, where the log marked 803 | a scratch test decoding `events.jsonl` with `EventLine.decode` and applying each USB line with its own timestamp; deleted after. Approximate for attaches: registry IDs are not in the log |
 | Debug binary starts and logs | **pass** — `app.launch pid=87132 toggle=on`, then the launch power line | `.build/debug/DockWatch`, four seconds, dock unplugged |
-| Launch with the dock attached, installed app, 2026-12-16 20:02 (A3) | **pass** — all 19 devices on the dock's controller logged `dock=true`, the 11 listed before the dock's own device (`0x122e`) among them; the MagSafe charger on another controller unmarked; the three volumes `dock=true`; `hold.on` 5 ms after the launch line | quit and reopen `~/Applications/DockWatch.app`, then the lines after `app.launch pid=96165` in `events.jsonl`; `pmset -g assertions` shows pid 96165's hold |
+| Launch with the dock attached, installed app, 2026-12-16 20:02 (A3) | **pass** — all 18 devices on the dock's controller logged `dock=true`, the 11 listed before the dock's own device (`0x122e`) among them; the MagSafe charger on another controller unmarked; the three volumes `dock=true`; `hold.on` 5 ms after the launch line | quit and reopen `~/Applications/DockWatch.app`, then the lines after `app.launch pid=96165` in `events.jsonl`; `pmset -g assertions` shows pid 96165's hold |
+| The owner's pull of the dock's cable, installed app, 2026-12-16 20:04:59, as the log has it | **pass in the log** — 18 `usb.detached` in 78 ms, all `dock=true`; the three volumes gone 27 ms later, each `volume.disappeared` with `dock=true`; `hold.off` when the dock's own device left. The notification's text and the counters line are the owner's to report | the lines after `app.launch pid=96165` in `events.jsonl` |
 
-**Not exercised live:** no real pull has run through the new build (on 2026-12-12 the dock was unplugged for the whole session). The owner's check, from a rebuilt installed app (`scripts/build-app.sh --install`) with the drives mounted: pull the dock's cable — one notification, "Dock disconnected: N devices and 3 volumes went with it"; reopen the menu — the counters line reads 3 volumes lost; `grep volume.disappeared` in the log shows `"dock":"true"` on each. This is the dock-pull half of O15.
+**Not yet confirmed:** what the notification and the counters line said at that pull. The owner's check, from a rebuilt installed app (`scripts/build-app.sh --install`) with the drives mounted: pull the dock's cable — one notification, "Dock disconnected: N devices and 3 volumes went with it"; reopen the menu — the counters line reads 3 volumes lost; `grep volume.disappeared` in the log shows `"dock":"true"` on each. This is the dock-pull half of O15.
 
 -----
 
