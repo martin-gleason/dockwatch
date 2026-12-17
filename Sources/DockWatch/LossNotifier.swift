@@ -1,4 +1,4 @@
-// Created: 2026-10-18 16:54 -05:00 · Edited: 2026-10-18 16:54 -05:00
+// Created: 2026-10-18 16:54 -05:00 · Edited: 2026-12-16 20:20 -06:00
 // F4-T3 — user notifications for dock losses (FR6). Needs a bundle; a bare binary logs instead (RR6).
 import Foundation
 import UserNotifications
@@ -20,13 +20,18 @@ final class LossNotifier {
     }
 
     func post(_ flush: LossCoalescer.Flush) {
+        post(title: flush.title, body: flush.body)
+    }
+
+    /// Losses (FR6) and the dock's return (F9) go out the same way.
+    func post(title: String, body: String) {
         guard Self.isAvailable else {
-            log("notification (not posted: no bundle): \(flush.title) — \(flush.body)")
+            log("notification (not posted: no bundle): \(title) — \(body)")
             return
         }
         let content = UNMutableNotificationContent()
-        content.title = flush.title
-        content.body = flush.body
+        content.title = title
+        content.body = body
         content.sound = .default
         let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
         UNUserNotificationCenter.current().add(request) { error in
