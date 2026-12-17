@@ -1,6 +1,6 @@
 # Register — dockwatch
 
-Created: 2026-10-18 11:11 -05:00 · Edited: 2026-12-16 20:15 -06:00
+Created: 2026-10-18 11:11 -05:00 · Edited: 2026-12-16 20:18 -06:00
 
 Every register for this project, one `##` per register. This is the
 "where are we" read.
@@ -66,6 +66,7 @@ number has not been decided, however clearly it was said aloud.
 | D39 | ratified 2026-12-12 | MVP | **The dock's controller is remembered for 30 seconds after the last device on it has gone**, then forgotten (F4c). C3-T3 forgot it at once, which is why the volumes of every dock loss went uncounted. The cost, against security review finding 5 (RR20): a different device attached on that controller inside the 30 s is taken for the dock's, and stays so while it remains. Built as a defect fix; the window is the owner's to ratify, shorten or reject. D31 is still the exact answer. Owner 2026-12-12: "D38 and d39 are approved." |
 | D40 | ratified 2026-12-16 | MVP | **The dock's return is announced only after a real absence.** Narrows D33, which already has the app notify a whole dock arrival once: no arrival notification when the dock comes back within the 30 seconds its controller is remembered (D39), so the dock's own resets (1.4 to 12.7 s observed, RR4) do not produce a loss banner and an arrival banner each time; after a longer absence, one "Dock connected" notification. Owner 2026-12-16, after pulling and replugging the dock: "i did not see a reconnection message". Nothing is built: D33 is v1.5 and has no feature yet. Owner 2026-12-16: "D40 is ratified. move d33 to mvp and write the plan." |
 | D41 | ratified 2026-12-16 | MVP | **Arrival notifications land in MVP, not v1.5.** D33 unchanged in substance and restated here because a ratified row is not edited: notify when a device attaches to the dock, with D27's two-second grouping, one notification for a whole dock arrival, and never for the attaches at launch. D40 narrows it. Plan: `docs/plans/F9.md`. Owner 2026-12-16: "move d33 to mvp and write the plan." |
+| D42 | ratified 2026-12-16 | MVP | **Only the dock's own return is announced.** Of D41, F9 builds "Dock connected" and not a banner per device attaching to a dock already there: replayed over the app's log those would have been 398 banners in 33 days, 254 on one day from one flapping drive bridge (`docs/plans/F9.md`). Per-device arrival banners stay unbuilt until a rule for a flapping device is decided. Owner 2026-12-16, offered both: "the smaller version. begin f9" |
 
 ## Risks (RR)
 
@@ -171,7 +172,7 @@ already built.
 | G6 | F4 timeline, counters, notifications | done (crossed) | 2026-10-18 | 2026-10-18 | "#6 is merged. begin f4" |
 | G7 | F6 eject dock volumes | done (crossed) | 2026-10-18 | 2026-10-18 | "#4 is merged. you can begin f6" |
 | G8 | F7 the hue ring icon | done (crossed) | 2026-10-18 | 2026-10-18 | "#7 is merged. begin f7" |
-| G9 | F9 arrival notifications | open (plan written, waiting for the owner's yes) | 2026-12-16 | — | — |
+| G9 | F9 arrival notifications | done (crossed) | 2026-12-16 | 2026-12-16 | "the smaller version. begin f9" |
 
 ## Hooks (H)
 
