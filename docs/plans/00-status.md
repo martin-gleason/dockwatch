@@ -17,8 +17,8 @@ Named, never numbered (`D2`). **No source read here marks a milestone as the cur
 
 | Milestone | Decisions landing here | Units |
 |---|---|---|
-| MVP | 28 | C1, C3, F1, F2, F3, F4, F4b, F4c, F6, F7 |
-| v1.5 | 12 | F8 |
+| MVP | 30 | C1, C3, F1, F2, F3, F4, F4b, F4c, F6, F7, F9 |
+| v1.5 | 11 | F8 |
 | — | 0 | F5 |
 
 ## Features and chores
@@ -39,6 +39,7 @@ Status is what the unit's own plan header declares. What has landed in git is de
 | F6 | feature | in progress (gate crossed 2026-10-18, "you can begin f6") | MVP | — | agent | `docs/plans/F6.md` | 3 planned |
 | F7 | feature | built 2026-10-18; reviewed (`docs/reviews/F7.md`), fixes landed; the owner's eyes remain (O16) | MVP | — | agent | `docs/plans/F7.md` | 4 planned |
 | F8 | feature | built and reviewed 2026-10-26 (`docs/reviews/F8.md`, may merge; all findings in) | v1.5 | — | agent | `docs/plans/F8.md` | 2 planned |
+| F9 | feature | planned 2026-12-16; waiting for the owner's yes | MVP | — | agent | `docs/plans/F9.md` | 3 planned |
 
 ## Registers
 
@@ -46,14 +47,14 @@ Counted from the register itself. A register with no rows still gets a line.
 
 | Register | Rows | Open | Unknown | Closed |
 |---|---|---|---|---|
-| Decisions (`D`) | 40 | 1 | 0 | 39 |
+| Decisions (`D`) | 41 | 0 | 0 | 41 |
 | Risks (`RR`) | 21 | 17 | 0 | 4 |
 | Owner items (`O`) | 22 | 6 | 0 | 16 |
-| Agent items (`A`) | 6 | 2 | 0 | 4 |
+| Agent items (`A`) | 7 | 3 | 0 | 4 |
 | Hooks (`H`) | 6 | 2 | 0 | 4 |
 | Mutations (`M`) | 26 | 0 | 0 | 26 |
 | Chores (`C`) | 5 | 2 | 1 | 2 |
-| Gates (`G`) | 8 | 0 | 0 | 8 |
+| Gates (`G`) | 9 | 1 | 0 | 8 |
 
 `Unknown` is not a third kind of open. It means the source document said nothing about status, so the page will not guess — the row is a question for the owner (`RR37`).
 
@@ -62,9 +63,8 @@ Counted from the register itself. A register with no rows still gets a line.
 
 | Register | Status | Count |
 |---|---|---|
-| `D` | proposed | 1 |
-| `D` | ratified | 37 |
-| `D` | superseded | 2 |
+| `D` | ratified | 38 |
+| `D` | superseded | 3 |
 | `RR` | open | 17 |
 | `RR` | rejected | 1 |
 | `RR` | resolved | 3 |
@@ -73,7 +73,7 @@ Counted from the register itself. A register with no rows still gets a line.
 | `O` | open | 6 |
 | `A` | closed | 3 |
 | `A` | done | 1 |
-| `A` | open | 2 |
+| `A` | open | 3 |
 | `H` | built | 4 |
 | `H` | not built | 1 |
 | `H` | open | 1 |
@@ -83,6 +83,7 @@ Counted from the register itself. A register with no rows still gets a line.
 | `C` | proposed | 1 |
 | `C` | unknown | 1 |
 | `G` | done | 8 |
+| `G` | open | 1 |
 
 ## Hooks
 
@@ -121,7 +122,6 @@ Every open row in the register. Owner is the row's Owner column where the table 
 | agent | RR20 | — | open | Dock identity is vendor and product ID only and membership is the controller byte, never cleared; a programmable USB dev… |
 | agent L3 2026-10-26: a loss at a wifibt dark wake with no charger drop all night, so the trigger is the dark wake itself, not the charger. 2026-12-12: confirmed by the owner, the dock still resets with the hold on and the Mac awake; seven of 22 resets in a week sit at a display wake (D38, proposed). | RR4 | — | open | The hypothesis is wrong: devices keep dropping with the Mac awake. |
 | human | RR2 | — | open | A docked Mac held awake around the clock: no overnight sleep, idle energy use. |
-| owner | D40 | — | proposed | The dock's return is announced only after a real absence. Narrows D33, which already has the app notify a whole dock arr… |
 | owner | O12 | P1 | open | F2 and F3 live checks only the owner can do, with the app running and Keep Dock Awake on: close the lid for a minute (ex… |
 | owner | O14 | P1 | open | F6 live checks only the owner can do, with the dock plugged back in: eject one volume from the menu and reopen the menu … |
 | owner | O15 | P1 | open | F4 live checks only the owner can do, from the installed app with the dock attached: allow notifications when asked at f… |
@@ -132,9 +132,11 @@ Every open row in the register. Owner is the row's Owner column where the table 
 | owner Second instance night three 2026-10-20→21: coreaudiod audio contexts held idle sleep all night with Music open and silent. Night four: quitting Music at bedtime (coreaudiod released 22:06:41) left DockWatch alone for ten hours, the first clean on night. | RR21 | — | open | Another process holds an idle-sleep assertion across a night, so a sleepless night cannot be credited to the hold. Found… |
 | unassigned | A5 | P2 | open | The menu's problem line is cleared by the next successful log write, whatever raised it: a failed sleep assertion or a m… |
 | unassigned | A6 | P2 | open | Stale docs (review of 2026-12-12, finding 5): README.md's status line and docs/conventions-local.md's "until C1 closes" … |
+| unassigned | A7 | P2 | open | A notification the system refuses is reported only to stderr, which the installed app discards, and the permission reque… |
+| unassigned | G9 | — | open | F9 arrival notifications |
 | unassigned | H5 | — | open | Every FR has a test or a named manual check with evidence |
 | unassigned | H6 | — | not built | Status page regenerates clean |
 
 ---
 
-31 open register rows.
+32 open register rows.
