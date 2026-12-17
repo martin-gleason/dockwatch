@@ -39,7 +39,7 @@ Status is what the unit's own plan header declares. What has landed in git is de
 | F6 | feature | in progress (gate crossed 2026-10-18, "you can begin f6") | MVP | — | agent | `docs/plans/F6.md` | 3 planned |
 | F7 | feature | built 2026-10-18; reviewed (`docs/reviews/F7.md`), fixes landed; the owner's eyes remain (O16) | MVP | — | agent | `docs/plans/F7.md` | 4 planned |
 | F8 | feature | built and reviewed 2026-10-26 (`docs/reviews/F8.md`, may merge; all findings in) | v1.5 | — | agent | `docs/plans/F8.md` | 2 planned |
-| F9 | feature | in progress (gate crossed 2026-12-16, "the smaller version | MVP | — | agent | `docs/plans/F9.md` | 3 planned |
+| F9 | feature | built and reviewed 2026-12-16 (`docs/reviews/F9.md`, may merge after fixes; three findings in, the fourth is the owner's) | MVP | — | agent | `docs/plans/F9.md` | 3 planned |
 
 ## Registers
 
@@ -52,7 +52,7 @@ Counted from the register itself. A register with no rows still gets a line.
 | Owner items (`O`) | 22 | 6 | 0 | 16 |
 | Agent items (`A`) | 7 | 3 | 0 | 4 |
 | Hooks (`H`) | 6 | 2 | 0 | 4 |
-| Mutations (`M`) | 29 | 0 | 0 | 29 |
+| Mutations (`M`) | 31 | 0 | 0 | 31 |
 | Chores (`C`) | 5 | 2 | 1 | 2 |
 | Gates (`G`) | 9 | 0 | 0 | 9 |
 
@@ -77,7 +77,7 @@ Counted from the register itself. A register with no rows still gets a line.
 | `H` | built | 4 |
 | `H` | not built | 1 |
 | `H` | open | 1 |
-| `M` | killed | 29 |
+| `M` | killed | 31 |
 | `C` | done | 2 |
 | `C` | open | 1 |
 | `C` | proposed | 1 |

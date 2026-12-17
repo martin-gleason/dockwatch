@@ -1,4 +1,4 @@
-// Created: 2026-10-18 11:20 -05:00 · Edited: 2026-12-16 20:20 -06:00
+// Created: 2026-10-18 11:20 -05:00 · Edited: 2026-12-16 20:31 -06:00
 // F1-T4 / F2-T4 / F3-T3 / F6-T3 — wires the monitors to the tracker, the store, the hold, the ejector and the status item.
 import AppKit
 import DockCore
@@ -21,7 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var ejectMenu = EjectMenuModel(lifetime: AppDelegate.ejectResultLifetime)
     private var query = EventQuery()
     private var losses = LossCoalescer()
-    private lazy var arrivals = ArrivalAnnouncer(quiet: tracker.remember)
+    private var arrivals = ArrivalAnnouncer()
     private let notifier = LossNotifier()
     private var asleep = false
     /// Non-nil only while the USB monitor is starting: the devices already present.
@@ -139,6 +139,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if losses.add(loss) { scheduleLossFlush() }
     }
 
+    private func announceDock(_ name: String?) {
+        guard let name else { return }
+        notifier.post(title: ArrivalAnnouncer.title, body: ArrivalAnnouncer.body(dockName: name))
+    }
+
     private func flushLosses() {
         guard let flush = losses.flush() else { return }
         notifier.post(flush)
@@ -222,13 +227,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let name = record(e, onDock: onDock)
         if tracker.apply(e) {
             apply(policy.apply(.dockChanged(tracker.state == .docked)))
-            if tracker.state == .undocked {
-                arrivals.dockLeft()
-                if !asleep, losses.dockDetached() { scheduleLossFlush() }
-            } else if arrivals.dockArrived(), !asleep {
-                // The dock is back after a real absence, or seen for the first time (F9).
-                notifier.post(title: ArrivalAnnouncer.title, body: ArrivalAnnouncer.body(dockName: name))
-            }
+            // Whether the dock's return is news is DockCore's to say (F9).
+            announceDock(arrivals.dockChanged(docked: tracker.state == .docked, name: name, asleep: asleep))
+            if tracker.state == .undocked, !asleep, losses.dockDetached() { scheduleLossFlush() }
         } else if e.kind == .detached, onDock, !isDockItself {
             noteLoss(.device(name))
         }
@@ -265,6 +266,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .wake:
             asleep = false
             record(Event(kind: .systemWake, subject: "system"))
+            announceDock(arrivals.woke(docked: tracker.state == .docked))   // a dock that woke the Mac
             apply(policy.apply(.didWake))   // NFR8: re-assert after a wake
         }
     }
