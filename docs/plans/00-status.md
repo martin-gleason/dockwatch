@@ -49,7 +49,7 @@ Counted from the register itself. A register with no rows still gets a line.
 | Decisions (`D`) | 39 | 0 | 0 | 39 |
 | Risks (`RR`) | 21 | 17 | 0 | 4 |
 | Owner items (`O`) | 22 | 6 | 0 | 16 |
-| Agent items (`A`) | 6 | 3 | 0 | 3 |
+| Agent items (`A`) | 6 | 2 | 0 | 4 |
 | Hooks (`H`) | 6 | 2 | 0 | 4 |
 | Mutations (`M`) | 26 | 0 | 0 | 26 |
 | Chores (`C`) | 5 | 2 | 1 | 2 |
@@ -70,9 +70,9 @@ Counted from the register itself. A register with no rows still gets a line.
 | `O` | closed | 14 |
 | `O` | done | 2 |
 | `O` | open | 6 |
-| `A` | closed | 2 |
+| `A` | closed | 3 |
 | `A` | done | 1 |
-| `A` | open | 3 |
+| `A` | open | 2 |
 | `H` | built | 4 |
 | `H` | not built | 1 |
 | `H` | open | 1 |
@@ -128,7 +128,6 @@ Every open row in the register. Owner is the row's Owner column where the table 
 | owner | O22 | P0 | open | Run Arm B of D38, 2026-12-12 to 2026-12-15 (docs/learnings/keep-awake-experiment.md § Arm B): the Dell off the dock, eve… |
 | owner | RR18 | — | open | The installed bundle is ad-hoc signed in a user-writable path; same-user code can replace the binary, re-sign, and pass … |
 | owner Second instance night three 2026-10-20→21: coreaudiod audio contexts held idle sleep all night with Music open and silent. Night four: quitting Music at bedtime (coreaudiod released 22:06:41) left DockWatch alone for ten hours, the first clean on night. | RR21 | — | open | Another process holds an idle-sleep assertion across a night, so a sleepless night cannot be credited to the hold. Found… |
-| unassigned | A3 | P2 | open | Dock children that enumerate before the dock's own device are logged without dock=true: at launch (seven of twenty on 20… |
 | unassigned | A5 | P2 | open | The menu's problem line is cleared by the next successful log write, whatever raised it: a failed sleep assertion or a m… |
 | unassigned | A6 | P2 | open | Stale docs (review of 2026-12-12, finding 5): README.md's status line and docs/conventions-local.md's "until C1 closes" … |
 | unassigned | H5 | — | open | Every FR has a test or a named manual check with evidence |
@@ -136,4 +135,4 @@ Every open row in the register. Owner is the row's Owner column where the table 
 
 ---
 
-31 open register rows.
+30 open register rows.
