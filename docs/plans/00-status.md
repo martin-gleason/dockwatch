@@ -52,7 +52,7 @@ Counted from the register itself. A register with no rows still gets a line.
 | Owner items (`O`) | 22 | 6 | 0 | 16 |
 | Agent items (`A`) | 7 | 3 | 0 | 4 |
 | Hooks (`H`) | 6 | 2 | 0 | 4 |
-| Mutations (`M`) | 26 | 0 | 0 | 26 |
+| Mutations (`M`) | 29 | 0 | 0 | 29 |
 | Chores (`C`) | 5 | 2 | 1 | 2 |
 | Gates (`G`) | 9 | 0 | 0 | 9 |
 
@@ -77,7 +77,7 @@ Counted from the register itself. A register with no rows still gets a line.
 | `H` | built | 4 |
 | `H` | not built | 1 |
 | `H` | open | 1 |
-| `M` | killed | 26 |
+| `M` | killed | 29 |
 | `C` | done | 2 |
 | `C` | open | 1 |
 | `C` | proposed | 1 |
