@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Created: 2026-10-18 11:14 -05:00 · Edited: 2026-12-16 20:20 -06:00
+# Created: 2026-10-18 11:14 -05:00 · Edited: 2026-12-16 20:31 -06:00
 # Harness `mutate` (C1-T4): apply a named break from the register, run the test that must
 # catch it, restore the file. Exit 0 = caught (the test went red), 1 = ESCAPED (stayed
 # green), 2 = the mutation could not be applied.
@@ -38,9 +38,11 @@ M23|Sources/DockCore/EventStore.swift|s/\{ \[current, previous\] \}/{ [current] 
 M24|Sources/DockCore/DockState.swift|s/judgesLaunchBatchWhole = true/judgesLaunchBatchWhole = false/|DockPullFixtureTests/testLaunchBatchIsJudgedWhole
 M25|Sources/DockCore/DockState.swift|s/else if emptiedAt == nil \{ emptiedAt = now \}/else { emptiedAt = now }/|DockPullFixtureTests/testUnrelatedEventsDoNotRestartTheClock
 M26|Sources/DockCore/EventQuery.swift|s/marks.removeFirst\(.*\)$/_ = cutoff/|EventQueryTests/testCountersSurviveABusyDay
-M27|Sources/DockCore/ArrivalAnnouncer.swift|s/return now.timeIntervalSince\(leftAt\) > quiet/return true/|ArrivalAnnouncerTests/testAQuickReturnIsSilent
-M28|Sources/DockCore/ArrivalAnnouncer.swift|s/timeIntervalSince\(leftAt\) > quiet/timeIntervalSince(leftAt) >= quiet/|ArrivalAnnouncerTests/testTheBoundaryIsThirtySeconds
+M27|Sources/DockCore/ArrivalAnnouncer.swift|s/if let leftAt, now.timeIntervalSince\(leftAt\) <= quiet \{ return nil \}/_ = leftAt/|ArrivalAnnouncerTests/testAQuickReturnIsSilent
+M28|Sources/DockCore/ArrivalAnnouncer.swift|s/timeIntervalSince\(leftAt\) <= quiet/timeIntervalSince(leftAt) < quiet/|ArrivalAnnouncerTests/testTheBoundaryIsThirtySeconds
 M29|Sources/DockCore/ArrivalAnnouncer.swift|s/leftAt = now$/leftAt = leftAt ?? now/|ArrivalAnnouncerTests/testEachAbsenceIsMeasuredFromItsOwnLeave
+M30|Sources/DockCore/ArrivalAnnouncer.swift|s/pending = \(name, now\)/pending = nil/|ArrivalAnnouncerTests/testADockThatWakesTheMacIsAnnouncedAtTheWake
+M31|Sources/DockCore/ArrivalAnnouncer.swift|s/, now.timeIntervalSince\(pending.at\) <= wakeGrace else/ else/|ArrivalAnnouncerTests/testAnArrivalLongBeforeTheWakeIsNotAnnounced
 M8|Sources/DockCore/EventStore.swift|s/try FileManager.default.moveItem\(at: url, to: rotatedURL\)/try FileManager.default.removeItem(at: url)/|EventStoreTests/testRotationKeepsExactlyOnePreviousFile
 '
 
