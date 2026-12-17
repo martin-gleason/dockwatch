@@ -18,7 +18,7 @@ Named, never numbered (`D2`). **No source read here marks a milestone as the cur
 | Milestone | Decisions landing here | Units |
 |---|---|---|
 | MVP | 28 | C1, C3, F1, F2, F3, F4, F4b, F4c, F6, F7 |
-| v1.5 | 11 | F8 |
+| v1.5 | 12 | F8 |
 | — | 0 | F5 |
 
 ## Features and chores
@@ -46,7 +46,7 @@ Counted from the register itself. A register with no rows still gets a line.
 
 | Register | Rows | Open | Unknown | Closed |
 |---|---|---|---|---|
-| Decisions (`D`) | 39 | 0 | 0 | 39 |
+| Decisions (`D`) | 40 | 1 | 0 | 39 |
 | Risks (`RR`) | 21 | 17 | 0 | 4 |
 | Owner items (`O`) | 22 | 6 | 0 | 16 |
 | Agent items (`A`) | 6 | 2 | 0 | 4 |
@@ -62,6 +62,7 @@ Counted from the register itself. A register with no rows still gets a line.
 
 | Register | Status | Count |
 |---|---|---|
+| `D` | proposed | 1 |
 | `D` | ratified | 37 |
 | `D` | superseded | 2 |
 | `RR` | open | 17 |
@@ -120,6 +121,7 @@ Every open row in the register. Owner is the row's Owner column where the table 
 | agent | RR20 | — | open | Dock identity is vendor and product ID only and membership is the controller byte, never cleared; a programmable USB dev… |
 | agent L3 2026-10-26: a loss at a wifibt dark wake with no charger drop all night, so the trigger is the dark wake itself, not the charger. 2026-12-12: confirmed by the owner, the dock still resets with the hold on and the Mac awake; seven of 22 resets in a week sit at a display wake (D38, proposed). | RR4 | — | open | The hypothesis is wrong: devices keep dropping with the Mac awake. |
 | human | RR2 | — | open | A docked Mac held awake around the clock: no overnight sleep, idle energy use. |
+| owner | D40 | — | proposed | The dock's return is announced only after a real absence. Narrows D33, which already has the app notify a whole dock arr… |
 | owner | O12 | P1 | open | F2 and F3 live checks only the owner can do, with the app running and Keep Dock Awake on: close the lid for a minute (ex… |
 | owner | O14 | P1 | open | F6 live checks only the owner can do, with the dock plugged back in: eject one volume from the menu and reopen the menu … |
 | owner | O15 | P1 | open | F4 live checks only the owner can do, from the installed app with the dock attached: allow notifications when asked at f… |
@@ -135,4 +137,4 @@ Every open row in the register. Owner is the row's Owner column where the table 
 
 ---
 
-30 open register rows.
+31 open register rows.
