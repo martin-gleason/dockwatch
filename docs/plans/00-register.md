@@ -1,6 +1,6 @@
 # Register — dockwatch
 
-Created: 2026-10-18 11:11 -05:00 · Edited: 2026-12-16 20:18 -06:00
+Created: 2026-10-18 11:11 -05:00 · Edited: 2026-12-16 20:20 -06:00
 
 Every register for this project, one `##` per register. This is the
 "where are we" read.
@@ -221,6 +221,9 @@ A test is not evidence until a mutation proves it can fail.
 | M24 | `Sources/DockCore/DockState.swift` | Judge the launch batch as it arrives, not whole (children listed before the dock are not the dock's) | `DockPullFixtureTests.testLaunchBatchIsJudgedWhole` | killed 2026-12-12: 1 failure / 1 test (`scripts/mutate.sh M24`) |
 | M25 | `Sources/DockCore/DockState.swift` | Restart the 30 seconds at every USB event while the controller is empty (the memory never expires on a busy Mac) | `DockPullFixtureTests.testUnrelatedEventsDoNotRestartTheClock` | killed 2026-12-12: 1 failure / 1 test (`scripts/mutate.sh M25`); the reviewer's mutation, escaped before the test existed |
 | M26 | `Sources/DockCore/EventQuery.swift` | Never drop a counter mark (they grow for as long as the app runs) | `EventQueryTests.testCountersSurviveABusyDay` | killed 2026-12-12: 1 failure / 1 test (`scripts/mutate.sh M26`); the reviewer's mutation, escaped before the assertion existed |
+| M27 | `Sources/DockCore/ArrivalAnnouncer.swift` | Announce every arrival of the dock, however short the absence | `ArrivalAnnouncerTests.testAQuickReturnIsSilent` | killed 2026-12-16: 2 failures / 1 test (`scripts/mutate.sh M27`) |
+| M28 | `Sources/DockCore/ArrivalAnnouncer.swift` | Announce a return at exactly 30 s (`>` becomes `>=`) | `ArrivalAnnouncerTests.testTheBoundaryIsThirtySeconds` | killed 2026-12-16: 1 failure / 1 test (`scripts/mutate.sh M28`) |
+| M29 | `Sources/DockCore/ArrivalAnnouncer.swift` | Keep the first leave time for ever, so a later quick reset reads as a long absence | `ArrivalAnnouncerTests.testEachAbsenceIsMeasuredFromItsOwnLeave` | killed 2026-12-16: 1 failure / 1 test (`scripts/mutate.sh M29`) |
 
 -----
 
