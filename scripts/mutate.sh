@@ -47,6 +47,12 @@ M32|Sources/DockCore/DockState.swift|s/case .thunderbolt: return nodes.isEmpty/c
 M33|Sources/DockCore/DockIdentity.swift|s/node.vendorID == vendorID && node.modelID == productID/node.vendorID == vendorID/|ThunderboltDockTests/testOnlyTheDocksNodeDocks
 M34|Sources/DockCore/DockState.swift|s/if identifiedBy == .thunderbolt, let c/if identifiedBy == .usb, let c/|ThunderboltDockTests/testLaunchWithoutTheUSBDockDeviceIsDocked
 M35|Sources/DockCore/DockState.swift|s/if identifiedBy == .usb, identity.matches\(device\)/if identity.matches(device)/|ThunderboltDockTests/testAUSBDeviceWithTheDocksNumbersIsNotTheDock
+M36|Sources/DockCore/DockSession.swift|s/dockChanged: changed && !e.initial,/dockChanged: changed,/|DockSessionTests/testANodeFoundAtLaunchIsNotNews
+M37|Sources/DockCore/DockSession.swift|s/thunderboltWatched \? .thunderbolt : .usb/thunderboltWatched ? .thunderbolt : .thunderbolt/|DockSessionTests/testAPullInTheFallbackCountsSeventeen
+M38|Sources/DockCore/DockSession.swift|s/let isDockItself = tracker.identifiedBy == .usb && tracker/let isDockItself = tracker/|DockSessionTests/testTheUSBDockDeviceIsADeviceByThunderboltAndTheDockInTheFallback
+M39|Sources/DockCore/DockState.swift|s/noteWhetherEmpty\(at: now\)   \/\/ the node/_ = now   \/\/ the node/|DockSessionTests/testTheControllerIsForgottenWhenTheNodeLeavesLast
+M40|Sources/DockCore/DockState.swift|s/let empty = state == .undocked && /let empty = /|DockSessionTests/testTheClockDoesNotRunWhileDocked
+M41|Sources/DockCore/DockSession.swift|s/lines\[source\] = nil \}/lines = [:] }/|ProblemBoardTests/testALogWriteClearsOnlyTheLogLine
 M8|Sources/DockCore/EventStore.swift|s/try FileManager.default.moveItem\(at: url, to: rotatedURL\)/try FileManager.default.removeItem(at: url)/|EventStoreTests/testRotationKeepsExactlyOnePreviousFile
 '
 
