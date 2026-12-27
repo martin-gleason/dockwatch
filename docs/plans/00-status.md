@@ -30,7 +30,7 @@ Status is what the unit's own plan header declares. What has landed in git is de
 | C1 | chore | in progress (gate crossed 2026-10-18) | MVP | P0 | agent | `docs/plans/C1.md` | 6 planned |
 | C3 | chore | built and reviewed 2026-10-18 (gate crossed 2026-10-18, O20; review `docs/reviews/C3.md`, all findings in) | MVP | P1 | agent | `docs/plans/C3.md` | 6 planned |
 | F1 | feature | in progress (gate crossed 2026-10-18) | MVP | — | agent | `docs/plans/F1.md` | 4 planned |
-| F1b | feature | gate crossed 2026-12-27 ("let's go"), D43 and D44 ratified as recommended; T1 (all but a natural reset) to T4 built and reviewed (`docs/reviews/F1b.md`, may merge after fixes; all in); the sleep question and the installed-app checks remain | MVP | — | agent | `docs/plans/F1b.md` | 4 planned |
+| F1b | feature | gate crossed 2026-12-27 ("let's go"), D43 and D44 ratified as recommended; T1 (all but a natural reset) to T4 built and reviewed (`docs/reviews/F1b.md`, may merge after fixes; all in); the installed-app checks remain | MVP | — | agent | `docs/plans/F1b.md` | 4 planned |
 | F2 | feature | in progress (gate crossed 2026-10-18, "start f2") | MVP | — | agent | `docs/plans/F2.md` | 5 planned |
 | F3 | feature | in progress (gate crossed 2026-10-18, "begin work on f3") | MVP | — | agent | `docs/plans/F3.md` | 3 planned |
 | F4 | feature | built 2026-10-18; review pending | MVP | — | agent | `docs/plans/F4.md` | 3 planned |
