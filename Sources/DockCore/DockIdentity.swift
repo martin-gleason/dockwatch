@@ -1,4 +1,4 @@
-// Created: 2026-10-18 11:40 -05:00 · Edited: 2026-10-18 11:40 -05:00
+// Created: 2026-10-18 11:40 -05:00 · Edited: 2026-12-27 10:40 -06:00
 // F1-T2 — which USB device *is* the dock (FR2, D4).
 
 public struct DockIdentity: Equatable {
@@ -18,5 +18,10 @@ public struct DockIdentity: Equatable {
     /// Both IDs must match. Vendor alone would make any Razer mouse look like the dock (M4).
     public func matches(_ device: USBDeviceDescriptor) -> Bool {
         device.vendorID == vendorID && device.productID == productID
+    }
+
+    /// The same two numbers, read from the dock's Thunderbolt switch (F1b). Both must match (M33).
+    public func matches(_ node: ThunderboltNode) -> Bool {
+        node.vendorID == vendorID && node.modelID == productID
     }
 }

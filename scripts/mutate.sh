@@ -43,6 +43,10 @@ M28|Sources/DockCore/ArrivalAnnouncer.swift|s/timeIntervalSince\(leftAt\) <= qui
 M29|Sources/DockCore/ArrivalAnnouncer.swift|s/leftAt = now$/leftAt = leftAt ?? now/|ArrivalAnnouncerTests/testEachAbsenceIsMeasuredFromItsOwnLeave
 M30|Sources/DockCore/ArrivalAnnouncer.swift|s/pending = \(name, now\)/pending = nil/|ArrivalAnnouncerTests/testADockThatWakesTheMacIsAnnouncedAtTheWake
 M31|Sources/DockCore/ArrivalAnnouncer.swift|s/, now.timeIntervalSince\(pending.at\) <= wakeGrace else/ else/|ArrivalAnnouncerTests/testAnArrivalLongBeforeTheWakeIsNotAnnounced
+M32|Sources/DockCore/DockState.swift|s/case .thunderbolt: return nodes.isEmpty/case .thunderbolt: return present.isEmpty/|ThunderboltDockTests/testHoldSurvivesTheUSB2SideLeaving
+M33|Sources/DockCore/DockIdentity.swift|s/node.vendorID == vendorID && node.modelID == productID/node.vendorID == vendorID/|ThunderboltDockTests/testOnlyTheDocksNodeDocks
+M34|Sources/DockCore/DockState.swift|s/if identifiedBy == .thunderbolt, let c/if identifiedBy == .usb, let c/|ThunderboltDockTests/testLaunchWithoutTheUSBDockDeviceIsDocked
+M35|Sources/DockCore/DockState.swift|s/if identifiedBy == .usb, identity.matches\(device\)/if identity.matches(device)/|ThunderboltDockTests/testAUSBDeviceWithTheDocksNumbersIsNotTheDock
 M8|Sources/DockCore/EventStore.swift|s/try FileManager.default.moveItem\(at: url, to: rotatedURL\)/try FileManager.default.removeItem(at: url)/|EventStoreTests/testRotationKeepsExactlyOnePreviousFile
 '
 

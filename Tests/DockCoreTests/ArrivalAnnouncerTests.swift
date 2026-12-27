@@ -93,7 +93,7 @@ final class ArrivalAnnouncerTests: XCTestCase {
         let dockDevice = USBDeviceDescriptor(vendorID: 0x1532, productID: 0x122e, productName: dock, locationID: 0x02148000, registryID: 1)
         let hub = USBDeviceDescriptor(vendorID: 0x1d5c, productID: 0x5801, productName: "USB2.0 Hub", locationID: 0x02100000, registryID: 2)
         let drive = USBDeviceDescriptor(vendorID: 0x152d, productID: 0x0567, productName: "External USB 3.0", locationID: 0x02242000, registryID: 3)
-        var tracker = DockTracker()
+        var tracker = DockTracker(identifiedBy: .usb)
         var announcer = ArrivalAnnouncer()
         _ = tracker.prime([USBEvent(kind: .attached, device: hub, initial: true),
                            USBEvent(kind: .attached, device: dockDevice, initial: true),

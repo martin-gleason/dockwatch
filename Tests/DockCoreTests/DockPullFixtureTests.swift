@@ -37,7 +37,7 @@ final class DockPullFixtureTests: XCTestCase {
     /// Attach everything (as the priming pass does), then detach in the given order, judging
     /// membership before each detach is applied, as the app does.
     private func judgeDetaches(order: [USBDeviceDescriptor]) -> (onDock: Int, flush: LossCoalescer.Flush?) {
-        var tracker = DockTracker()
+        var tracker = DockTracker(identifiedBy: .usb)
         var losses = LossCoalescer()
         for d in devices() { tracker.apply(USBEvent(kind: .attached, device: d)) }
         XCTAssertEqual(tracker.state, .docked)
@@ -74,7 +74,7 @@ final class DockPullFixtureTests: XCTestCase {
 
     /// FR4: after the dock is gone, a device on another controller is still not the dock's.
     func testOtherControllerIsNeverTheDocks() {
-        var tracker = DockTracker()
+        var tracker = DockTracker(identifiedBy: .usb)
         let straggler = USBDeviceDescriptor(vendorID: 0x046d, productID: 0xc52b, productName: "USB Receiver", locationID: 0x02143210, registryID: 6)
         tracker.apply(USBEvent(kind: .attached, device: straggler))   // primed like everything else
         for d in devices() { tracker.apply(USBEvent(kind: .attached, device: d)) }
@@ -89,7 +89,7 @@ final class DockPullFixtureTests: XCTestCase {
 
     /// FR4: before any dock was ever seen, nothing is the dock's except the dock itself.
     func testNothingIsOnTheDockBeforeItWasSeen() {
-        let tracker = DockTracker()
+        let tracker = DockTracker(identifiedBy: .usb)
         XCTAssertFalse(tracker.isOnDock(devices()[0]))
         XCTAssertTrue(tracker.isOnDock(devices()[10]), "the identifying device is always the dock")
     }
@@ -99,7 +99,7 @@ final class DockPullFixtureTests: XCTestCase {
     /// The recorded pull at `t0`, every detach applied. Returns the tracker and the coalescer as
     /// the app would hold them, before the flush.
     private func pulled() -> (tracker: DockTracker, losses: LossCoalescer) {
-        var tracker = DockTracker()
+        var tracker = DockTracker(identifiedBy: .usb)
         var losses = LossCoalescer()
         for d in devices() { tracker.apply(USBEvent(kind: .attached, device: d), at: t0.addingTimeInterval(-60)) }
         for d in devices() {
@@ -168,7 +168,7 @@ final class DockPullFixtureTests: XCTestCase {
     /// dock's own device is eleventh. The batch is applied, then judged: all eighteen are the
     /// dock's, and a device on a built-in port is not.
     func testLaunchBatchIsJudgedWhole() {
-        var tracker = DockTracker()
+        var tracker = DockTracker(identifiedBy: .usb)
         let iphone = USBDeviceDescriptor(vendorID: 0x05ac, productID: 0x12a8, productName: "iPhone", locationID: 0x01100000, registryID: 5)
         let batch = ([iphone] + devices()).map { USBEvent(kind: .attached, device: $0, initial: true) }
         XCTAssertEqual(tracker.prime(batch, at: t0), [false] + Array(repeating: true, count: 18))
@@ -178,7 +178,7 @@ final class DockPullFixtureTests: XCTestCase {
     /// C3-T3: children seen before the dock device at priming, detached after it, still count,
     /// and the controller is forgotten only after the last of them.
     func testChildrenPrimedBeforeTheDockStillCountToTheLast() {
-        var tracker = DockTracker()
+        var tracker = DockTracker(identifiedBy: .usb)
         var primed = devices()
         let dock = primed.remove(at: 10)
         for d in primed { tracker.apply(USBEvent(kind: .attached, device: d)) }
