@@ -1,4 +1,4 @@
-// Created: 2026-10-18 11:55 -05:00 · Edited: 2026-10-26 11:47 -05:00
+// Created: 2026-10-18 11:55 -05:00 · Edited: 2026-12-27 11:25 -06:00
 // F2-T1 — one dock event, and its one-line JSON form (FR3, NFR6).
 import Foundation
 
@@ -18,6 +18,8 @@ public struct Event: Codable, Equatable {
         case holdOff = "hold.off"    // D21: and released
         case appLaunch = "app.launch"  // D37: the app started watching; detail.pid, detail.toggle
         case appQuit = "app.quit"      // D37: the owner quit it; written before the hold is released (A4)
+        case thunderboltAttached = "thunderbolt.attached"  // D44: the dock's Thunderbolt node; detail.uid, detail.controller
+        case thunderboltDetached = "thunderbolt.detached"
     }
 
     public let ts: Date
