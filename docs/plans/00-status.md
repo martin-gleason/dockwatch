@@ -30,7 +30,7 @@ Status is what the unit's own plan header declares. What has landed in git is de
 | C1 | chore | in progress (gate crossed 2026-10-18) | MVP | P0 | agent | `docs/plans/C1.md` | 6 planned |
 | C3 | chore | built and reviewed 2026-10-18 (gate crossed 2026-10-18, O20; review `docs/reviews/C3.md`, all findings in) | MVP | P1 | agent | `docs/plans/C3.md` | 6 planned |
 | F1 | feature | in progress (gate crossed 2026-10-18) | MVP | — | agent | `docs/plans/F1.md` | 4 planned |
-| F1b | feature | gate crossed 2026-12-27 ("let's go"), D43 and D44 ratified as recommended; T1 (all but a natural reset) to T4 built and reviewed (`docs/reviews/F1b.md`, may merge after fixes; all in); the installed-app checks remain | MVP | — | agent | `docs/plans/F1b.md` | 4 planned |
+| F1b | feature | built, reviewed (`docs/reviews/F1b.md`), merged and installed 2026-12-27; the live pull passed in the log | MVP | — | agent | `docs/plans/F1b.md` | 4 planned |
 | F2 | feature | in progress (gate crossed 2026-10-18, "start f2") | MVP | — | agent | `docs/plans/F2.md` | 5 planned |
 | F3 | feature | in progress (gate crossed 2026-10-18, "begin work on f3") | MVP | — | agent | `docs/plans/F3.md` | 3 planned |
 | F4 | feature | built 2026-10-18; review pending | MVP | — | agent | `docs/plans/F4.md` | 3 planned |
@@ -51,7 +51,7 @@ Counted from the register itself. A register with no rows still gets a line.
 | Decisions (`D`) | 44 | 0 | 0 | 44 |
 | Risks (`RR`) | 21 | 17 | 0 | 4 |
 | Owner items (`O`) | 22 | 6 | 0 | 16 |
-| Agent items (`A`) | 8 | 3 | 0 | 5 |
+| Agent items (`A`) | 8 | 2 | 0 | 6 |
 | Hooks (`H`) | 6 | 2 | 0 | 4 |
 | Mutations (`M`) | 41 | 0 | 0 | 41 |
 | Chores (`C`) | 5 | 2 | 1 | 2 |
@@ -72,9 +72,9 @@ Counted from the register itself. A register with no rows still gets a line.
 | `O` | closed | 14 |
 | `O` | done | 2 |
 | `O` | open | 6 |
-| `A` | closed | 4 |
+| `A` | closed | 5 |
 | `A` | done | 1 |
-| `A` | open | 3 |
+| `A` | open | 2 |
 | `H` | built | 4 |
 | `H` | not built | 1 |
 | `H` | open | 1 |
@@ -132,10 +132,9 @@ Every open row in the register. Owner is the row's Owner column where the table 
 | owner Second instance night three 2026-10-20→21: coreaudiod audio contexts held idle sleep all night with Music open and silent. Night four: quitting Music at bedtime (coreaudiod released 22:06:41) left DockWatch alone for ten hours, the first clean on night. | RR21 | — | open | Another process holds an idle-sleep assertion across a night, so a sleepless night cannot be credited to the hold. Found… |
 | unassigned | A6 | P2 | open | Stale docs (review of 2026-12-12, finding 5): README.md's status line and docs/conventions-local.md's "until C1 closes" … |
 | unassigned | A7 | P2 | open | A notification the system refuses is reported only to stderr, which the installed app discards, and the permission reque… |
-| unassigned | A8 | P0 | open | The hold is released while the dock is attached. "Docked" is one USB device on the dock's USB 2 side (RR14); on 2026-12-… |
 | unassigned | H5 | — | open | Every FR has a test or a named manual check with evidence |
 | unassigned | H6 | — | not built | Status page regenerates clean |
 
 ---
 
-31 open register rows.
+30 open register rows.
