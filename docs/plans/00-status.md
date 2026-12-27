@@ -17,7 +17,7 @@ Named, never numbered (`D2`). **No source read here marks a milestone as the cur
 
 | Milestone | Decisions landing here | Units |
 |---|---|---|
-| MVP | 31 | C1, C3, F1, F2, F3, F4, F4b, F4c, F6, F7, F9 |
+| MVP | 33 | C1, C3, F1, F1b, F2, F3, F4, F4b, F4c, F6, F7, F9 |
 | v1.5 | 11 | F8 |
 | — | 0 | F5 |
 
@@ -30,6 +30,7 @@ Status is what the unit's own plan header declares. What has landed in git is de
 | C1 | chore | in progress (gate crossed 2026-10-18) | MVP | P0 | agent | `docs/plans/C1.md` | 6 planned |
 | C3 | chore | built and reviewed 2026-10-18 (gate crossed 2026-10-18, O20; review `docs/reviews/C3.md`, all findings in) | MVP | P1 | agent | `docs/plans/C3.md` | 6 planned |
 | F1 | feature | in progress (gate crossed 2026-10-18) | MVP | — | agent | `docs/plans/F1.md` | 4 planned |
+| F1b | feature | gate crossed 2026-12-27 ("let's go"), D43 and D44 ratified as recommended; building | MVP | — | agent | `docs/plans/F1b.md` | 4 planned |
 | F2 | feature | in progress (gate crossed 2026-10-18, "start f2") | MVP | — | agent | `docs/plans/F2.md` | 5 planned |
 | F3 | feature | in progress (gate crossed 2026-10-18, "begin work on f3") | MVP | — | agent | `docs/plans/F3.md` | 3 planned |
 | F4 | feature | built 2026-10-18; review pending | MVP | — | agent | `docs/plans/F4.md` | 3 planned |
@@ -47,14 +48,14 @@ Counted from the register itself. A register with no rows still gets a line.
 
 | Register | Rows | Open | Unknown | Closed |
 |---|---|---|---|---|
-| Decisions (`D`) | 42 | 0 | 0 | 42 |
+| Decisions (`D`) | 44 | 0 | 0 | 44 |
 | Risks (`RR`) | 21 | 17 | 0 | 4 |
 | Owner items (`O`) | 22 | 6 | 0 | 16 |
-| Agent items (`A`) | 7 | 3 | 0 | 4 |
+| Agent items (`A`) | 8 | 4 | 0 | 4 |
 | Hooks (`H`) | 6 | 2 | 0 | 4 |
 | Mutations (`M`) | 31 | 0 | 0 | 31 |
 | Chores (`C`) | 5 | 2 | 1 | 2 |
-| Gates (`G`) | 9 | 0 | 0 | 9 |
+| Gates (`G`) | 10 | 0 | 0 | 10 |
 
 `Unknown` is not a third kind of open. It means the source document said nothing about status, so the page will not guess — the row is a question for the owner (`RR37`).
 
@@ -63,7 +64,7 @@ Counted from the register itself. A register with no rows still gets a line.
 
 | Register | Status | Count |
 |---|---|---|
-| `D` | ratified | 39 |
+| `D` | ratified | 41 |
 | `D` | superseded | 3 |
 | `RR` | open | 17 |
 | `RR` | rejected | 1 |
@@ -73,7 +74,7 @@ Counted from the register itself. A register with no rows still gets a line.
 | `O` | open | 6 |
 | `A` | closed | 3 |
 | `A` | done | 1 |
-| `A` | open | 3 |
+| `A` | open | 4 |
 | `H` | built | 4 |
 | `H` | not built | 1 |
 | `H` | open | 1 |
@@ -82,7 +83,7 @@ Counted from the register itself. A register with no rows still gets a line.
 | `C` | open | 1 |
 | `C` | proposed | 1 |
 | `C` | unknown | 1 |
-| `G` | done | 9 |
+| `G` | done | 10 |
 
 ## Hooks
 
@@ -132,9 +133,10 @@ Every open row in the register. Owner is the row's Owner column where the table 
 | unassigned | A5 | P2 | open | The menu's problem line is cleared by the next successful log write, whatever raised it: a failed sleep assertion or a m… |
 | unassigned | A6 | P2 | open | Stale docs (review of 2026-12-12, finding 5): README.md's status line and docs/conventions-local.md's "until C1 closes" … |
 | unassigned | A7 | P2 | open | A notification the system refuses is reported only to stderr, which the installed app discards, and the permission reque… |
+| unassigned | A8 | P0 | open | The hold is released while the dock is attached. "Docked" is one USB device on the dock's USB 2 side (RR14); on 2026-12-… |
 | unassigned | H5 | — | open | Every FR has a test or a named manual check with evidence |
 | unassigned | H6 | — | not built | Status page regenerates clean |
 
 ---
 
-31 open register rows.
+32 open register rows.
