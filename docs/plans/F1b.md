@@ -1,6 +1,6 @@
 # F1b — The dock is its Thunderbolt node
 
-Created: 2026-12-27 10:05 -06:00 · Edited: 2026-12-27 12:55 -06:00
+Created: 2026-12-27 10:05 -06:00 · Edited: 2026-12-27 13:10 -06:00
 
 **Status:** built, reviewed (`docs/reviews/F1b.md`), merged and installed 2026-12-27; the live pull passed in the log · **Milestone:** MVP · **Owner:** agent · **Retrofit of:** F1 · **Delivers:** FR1, FR2 and FR5 as they were meant, through D31 pulled into MVP (D43)
 
@@ -149,7 +149,7 @@ F9 (PR #22) is open and edits `AppDelegate.handle(USBEvent)` and the register. T
 | After the fixes, debug build, 11:39 | **pass** — `thunderbolt.attached … controller=0x02 initial=true`, 17 devices `dock=true`, `hold.on` | `.build/debug/DockWatch` for five seconds; killed, `pgrep` empty |
 | A pull by Thunderbolt reads **18 devices** (17 in the fallback) | decided in the review, finding 2; tested | `DockSessionTests.testAPullByThunderboltCountsEveryUSBDevice` |
 | T3 from the installed app, merged build, 12:47 | **pass** — `app.quit pid=4195 held=true`, `app.launch pid=73440`, `thunderbolt.attached Thunderbolt 4 Dock controller=0x02 initial=true`, 17 of 19 USB devices `dock=true` (the serial adapter and the MagSafe charger on the Mac's own ports unmarked), `hold.on` 7 ms after the launch line, three volumes `dock=true`; `pmset -g assertions` shows pid 73440's hold | `scripts/build-app.sh --install` on `main` at `4a6d881`, `open`, then the lines after `app.launch` in `events.jsonl` |
-| The owner's pull of the Thunderbolt cable, installed app, 12:50:31 | **pass in the log** — 17 `usb.detached` in 160 ms, all `dock=true`; `thunderbolt.detached` at 12:50:31.757 and `hold.off` 2 ms later (FR5 allows five seconds); three `volume.disappeared` `dock=true` 0.2 s after; a notification presented at 12:50:34. Back 34 s later: `thunderbolt.attached` 12:51:05.530, `hold.on` 1 ms later, "Dock connected" presented at 12:51:05.779 (an absence over 30 s, D40), 17 devices `dock=true`, three volumes remounted by 12:51:29. The probe saw the same pair, with a new registry ID. What the first banner said is the owner's to report | `events.jsonl` 18:50:31Z to 18:51:29Z; `log show` for `usernoted`; the probe's log |
+| The owner's pull of the Thunderbolt cable, installed app, 12:50:31 | **pass in the log** — 17 `usb.detached` in 160 ms, all `dock=true`; `thunderbolt.detached` at 12:50:31.757 and `hold.off` 2 ms later (FR5 allows five seconds); three `volume.disappeared` `dock=true` 0.2 s after; a notification presented at 12:50:34. Back 34 s later: `thunderbolt.attached` 12:51:05.530, `hold.on` 1 ms later, "Dock connected" presented at 12:51:05.779 (an absence over 30 s, D40), 17 devices `dock=true`, three volumes remounted by 12:51:29. The probe saw the same pair, with a new registry ID. The owner, the same afternoon: "the banner said 17 devices and 3 volumes", which is the 17 the log has. (The plan's "18" was the fixture's tree; this dock had 17 USB devices on it.) | `events.jsonl` 18:50:31Z to 18:51:29Z; `log show` for `usernoted`; the probe's log |
 
 **Where the build stands:** merged 2026-12-27 (pull request 23), installed and checked live with the owner's pull. Still unseen: the node at one of the dock's own resets, and at a sleep with dark wakes in it.
 
