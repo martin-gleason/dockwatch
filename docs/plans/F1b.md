@@ -1,8 +1,8 @@
 # F1b — The dock is its Thunderbolt node
 
-Created: 2026-12-27 10:05 -06:00 · Edited: 2026-12-27 11:20 -06:00
+Created: 2026-12-27 10:05 -06:00 · Edited: 2026-12-27 11:25 -06:00
 
-**Status:** gate crossed 2026-12-27 ("let's go"), D43 and D44 ratified as recommended; T1 (all but a natural reset) and T2 built; T3 and T4 wait on F9 · **Milestone:** MVP · **Owner:** agent · **Retrofit of:** F1 · **Delivers:** FR1, FR2 and FR5 as they were meant, through D31 pulled into MVP (D43)
+**Status:** gate crossed 2026-12-27 ("let's go"), D43 and D44 ratified as recommended; T1 (all but a natural reset) to T4 built on the debug binary; review and the installed-app checks remain · **Milestone:** MVP · **Owner:** agent · **Retrofit of:** F1 · **Delivers:** FR1, FR2 and FR5 as they were meant, through D31 pulled into MVP (D43)
 
 Learning level 5% (D6); every task is `owner: agent`. A defect in shipped behaviour, but the fix changes how FR2 recognises the dock and lands a v1.5 decision early, so it waits at a gate (G10) and is not started as a plain defect fix.
 
@@ -141,8 +141,11 @@ F9 (PR #22) is open and edits `AppDelegate.handle(USBEvent)` and the register. T
 | M34 controller from the USB device | **run** — 3 failures / 1 test | `scripts/mutate.sh M34` |
 | M35 the USB numbers alone count | **run** — 2 failures / 1 test | `scripts/mutate.sh M35` |
 | M14, M21, M24 after their code moved | **run** — 2, 4 and 1 failures / 1 test | `scripts/mutate.sh M14` · `M21` · `M24` |
+| T3, debug build, dock attached, 11:23 | **pass** — `app.launch pid=47783`, then `thunderbolt.attached Thunderbolt 4 Dock controller=0x02 initial=true uid=0x8087a781c9203800`, all 18 devices on controller `0x02` `dock=true`, the serial adapter and MagSafe charger on the other controllers unmarked, `hold.on`, three volumes `dock=true`; two DockWatch assertions in `pmset -g assertions` (this and the installed app's) | `.build/debug/DockWatch` for six seconds, its stderr; killed, `pgrep` empty |
+| T4, the fallback forced | **pass in the log** — `Thunderbolt monitor failed to start`, then the launch as before F1b: 18 devices and the USB `0x122e` `dock=true`, `hold.on`. **The menu's line was not read**: the script could not open the debug build's menu | `DOCKWATCH_NO_THUNDERBOLT=1 .build/debug/DockWatch` (debug builds only) |
+| The menu's problem line survives the next log write (A5) | by reading the code only; no test drives `AppDelegate` | `AppDelegate.record` |
 
-**Where the build stands:** T2 is in. The app still runs the tracker in its fallback (`DockTracker(identifiedBy: .usb)`), so the installed behaviour has not changed. T3 switches it, after F9 merges and this branch is rebased.
+**Where the build stands:** T1 to T4 are built on the debug binary. The installed app is still the old build. Not yet done: the review, T3's checkpoint from the rebuilt installed app with the owner's pull, and the node at one of the dock's own resets.
 
 **A deviation, said plainly:** T2 was built before T1's third check. The plan said all three first. The check that could have stopped the plan (the sandbox) passed; the third decides only which of T2's two fixtures is the true one, and both are tested.
 

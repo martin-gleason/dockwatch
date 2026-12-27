@@ -98,6 +98,7 @@ final class EventStoreTests: XCTestCase {
             "volume.eject",   // FR9
             "hold.on", "hold.off",   // D21
             "app.launch", "app.quit",   // D37, A4
+            "thunderbolt.attached", "thunderbolt.detached",   // D44
         ])
     }
 
