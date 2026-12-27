@@ -1,8 +1,8 @@
 # Review — F1b The dock is its Thunderbolt node
 
-Created: 2026-12-27 11:40 -06:00 · Edited: 2026-12-27 11:40 -06:00
+Created: 2026-12-27 11:40 -06:00 · Edited: 2026-12-27 12:37 -06:00
 
-**Reviewed:** commit `dd6b602` on `F1b/thunderbolt-identity`, by the adversarial reviewer in a fresh context, 2026-12-27, in the shared checkout under a no-checkout rule; it left `git status` clean. **Verdict: may merge after fixes.** No critical finding. All seven are answered below; one question it raised is still open and is the owner's to help close.
+**Reviewed:** commit `dd6b602` on `F1b/thunderbolt-identity`, by the adversarial reviewer in a fresh context, 2026-12-27, in the shared checkout under a no-checkout rule; it left `git status` clean. **Verdict: may merge after fixes.** No critical finding. All seven are answered below; the one question it raised was answered the same day, below.
 
 ## What the reviewer ran
 
@@ -27,9 +27,9 @@ Created: 2026-12-27 11:40 -06:00 · Edited: 2026-12-27 11:40 -06:00
 | 6 | minor | A5 was "not in scope" in the plan, changed in the diff and closed "by reading". | **Fixed.** The plan's scope now names it; it is closed on M41, a test seen red. |
 | 7 | minor | Evidence that did not reproduce: "18 devices `dock=true`" was 17; M33's catching test was misnamed; the Design named a type that does not exist. | **Corrected** in the plan. |
 
-## Open after the review
+## Answered after the review
 
-**What the node does across sleep.** The probe saw a power pull, not a sleep. The reviewer found kernel lines at a sleep and a dark wake that suggest the node is re-enumerated, without the line a real pull has. If the node terminates at every sleep and returns at wake, the new build would log a `thunderbolt.detached` and `attached` pair per sleep and post "Dock connected" on waking from any sleep over 30 seconds, which the USB device never did. The probe is still watching; one sleep of over a minute with the dock attached answers it. **Not to be installed before that is read.**
+**What the node does across sleep.** The reviewer found kernel lines suggesting the node might be re-enumerated at every sleep, which would have made the new build post "Dock connected" on waking. Tested 2026-12-27: the Mac slept 12:31:00 to 12:34:59 with the probe watching, and the probe recorded no Thunderbolt or USB event at all. A plain sleep does not move the node. Not covered by that one sleep: a sleep with dark wakes in it, where the dock has reset before (those resets take the whole tree, node included or not, and both cases are tested).
 
 ## Escaped mutations left as they are
 
