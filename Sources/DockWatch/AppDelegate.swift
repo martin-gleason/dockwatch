@@ -1,4 +1,4 @@
-// Created: 2026-10-18 11:20 -05:00 · Edited: 2026-12-27 11:25 -06:00
+// Created: 2026-10-18 11:20 -05:00 · Edited: 2026-12-27 11:40 -06:00
 // F1-T4 / F2-T4 / F3-T3 / F6-T3 — wires the monitors to the tracker, the store, the hold, the ejector and the status item.
 import AppKit
 import DockCore
@@ -15,10 +15,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var sleep: SleepMonitor!
     private var power: PowerMonitor!
     /// By the dock's Thunderbolt node (D43); replaced by the USB fallback only if that monitor cannot start.
-    private var tracker = DockTracker()
-    /// True while the menu's problem line is showing a failed log write, the only problem a
-    /// later successful write may clear (A5).
-    private var logProblemShown = false
+    private var session = DockSession(thunderboltWatched: true)
+    private var tracker: DockTracker { session.tracker }
+    /// The menu's problem lines, each cleared only by its own source (A5).
+    private var problems = ProblemBoard()
     private var policy = HoldPolicy()
     private let assertion = AssertionController()
     private let ejector = VolumeEjector()
@@ -79,15 +79,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             #endif
             try thunderbolt.start()
         } catch {
-            tracker = DockTracker(identifiedBy: .usb)
-            statusItem.showProblem("Thunderbolt watch failed (\(error)); the dock is recognised by its USB device")
+            session = DockSession(thunderboltWatched: false)
+            problem(.thunderbolt, "Thunderbolt watch failed (\(error)); the dock is recognised by its USB device")
             log("Thunderbolt monitor failed to start: \(error)")
         }
         launchBatch = []
         start("USB monitor") { try usb.start() }
         let batch = launchBatch ?? []
         launchBatch = nil
-        for (e, onDock) in zip(batch, tracker.prime(batch)) { record(e, onDock: onDock) }
+        for (e, onDock) in zip(batch, session.prime(batch)) { record(e, onDock: onDock) }
         if (tracker.state == .docked) != wasDocked { apply(policy.apply(.dockChanged(tracker.state == .docked))) }
         start("volume monitor") { try volumes.start() }
         start("sleep monitor") { try sleep.start() }
@@ -107,7 +107,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func start(_ name: String, _ body: () throws -> Void) {
         do { try body() } catch {
             // No fourth icon state (FR1 names three); the failure is said in the menu.
-            statusItem.showProblem("\(name) failed to start: \(error)")
+            problem(.monitor, "\(name) failed to start: \(error)")
             log("\(name) failed to start: \(error)")
         }
     }
@@ -125,7 +125,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func apply(_ decision: HoldPolicy.Decision) {
         let before = assertion.isHeld
         let ok = assertion.set(held: decision.hold, reapply: decision.reapply)
-        if !ok { statusItem.showProblem("Sleep assertion: \(assertion.lastError ?? "unknown failure")") }
+        problem(.assertion, ok ? nil : "Sleep assertion: \(assertion.lastError ?? "unknown failure")")
         if assertion.isHeld != before || (decision.reapply && assertion.isHeld) {
             record(Event(kind: assertion.isHeld ? .holdOn : .holdOff, subject: AssertionController.name,
                          detail: decision.reapply ? ["reapplied": "true"] : [:]))
@@ -140,9 +140,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: launch at login (FR7)
 
     private func toggleLaunchAtLogin() {
-        if let problem = LaunchAtLogin.set(enabled: !LaunchAtLogin.isEnabled) {
-            statusItem.showProblem(problem)
-        }
+        problem(.launchAtLogin, LaunchAtLogin.set(enabled: !LaunchAtLogin.isEnabled))
         statusItem.setLaunchAtLogin(on: LaunchAtLogin.isEnabled, available: LaunchAtLogin.isAvailable)
     }
 
@@ -217,12 +215,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func record(_ event: Event) {
         query.append(event)
-        if store.append(event) {
-            if logProblemShown { statusItem.clearProblem(); logProblemShown = false }
-        } else {
-            statusItem.showProblem("Log: \(store.lastError ?? "unknown failure")")
-            logProblemShown = true
-        }
+        problem(.log, store.append(event) ? nil : "Log: \(store.lastError ?? "unknown failure")")
         log("\(event.kind.rawValue) \(event.subject) \(event.detail.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " "))")
     }
 
@@ -243,29 +236,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if e.initial, launchBatch != nil { launchBatch?.append(e); return }
         // Judged by DockCore, before the tracker moves, against the dock's controller current or
         // remembered, so the children that terminate after the dock device still count (F4b).
-        // By Thunderbolt the USB device named like the dock is one more device on it (D43).
-        let isDockItself = tracker.identifiedBy == .usb && tracker.identity.matches(e.device)
-        let onDock = tracker.isOnDock(e.device)
-        let name = record(e, onDock: onDock)
-        if tracker.apply(e) {
-            dockChanged(name: name)
-        } else if e.kind == .detached, onDock, !isDockItself {
-            noteLoss(.device(name))
-        }
+        let name = e.device.productName ?? String(format: "%04x:%04x", e.device.vendorID, e.device.productID)
+        // What the event means is DockCore's to say (F1b review, 1).
+        let outcome = session.apply(e)
+        record(e, onDock: outcome.onDock)
+        if outcome.dockChanged { dockChanged(name: name) } else if outcome.lostDevice { noteLoss(.device(name)) }
     }
 
-    /// The dock's Thunderbolt node came or went (D43). Only the dock's own node is logged (D44);
-    /// the Mac's ports are switches too and say nothing.
+    /// The dock's Thunderbolt node came or went (D43). Only the dock's own node is logged (D44).
     private func handle(_ e: ThunderboltEvent) {
-        guard tracker.identity.matches(e.node) else { return }
+        let outcome = session.apply(e)
+        guard outcome.isDock else { return }
         let name = e.node.name ?? "Thunderbolt dock"
         var detail = ["uid": String(format: "0x%016llx", e.node.uid)]
         if let c = e.node.controller { detail["controller"] = String(format: "0x%02x", c) }
         if e.initial { detail["initial"] = "true" }
         record(Event(kind: e.kind == .attached ? .thunderboltAttached : .thunderboltDetached, subject: name, detail: detail))
-        // At launch the tracker only learns the dock is there; the hold is decided once, after
-        // the USB batch, and a dock found at launch is not news (D33).
-        if tracker.apply(e), !e.initial { dockChanged(name: name) }
+        if outcome.portUnknown { problem(.thunderbolt, "The dock's port could not be read; its devices are judged by its USB device") }
+        if outcome.dockChanged { dockChanged(name: name) }
+    }
+
+    /// Sets or clears one source's line in the menu; the others stay (A5).
+    private func problem(_ source: ProblemBoard.Source, _ text: String?) {
+        if let text { problems.set(source, text) } else { problems.clear(source) }
+        if let all = problems.text { statusItem.showProblem(all) } else { statusItem.clearProblem() }
     }
 
     /// The tracker changed state, by whichever device decides it.

@@ -1,4 +1,4 @@
-// Created: 2026-10-18 11:40 -05:00 · Edited: 2026-12-27 10:40 -06:00
+// Created: 2026-10-18 11:40 -05:00 · Edited: 2026-12-27 11:40 -06:00
 // F1-T2 — folds USB events into "is the dock here" (FR1, FR2). Pure; no IOKit.
 // F1b-T2 — the dock is its Thunderbolt node; the USB device decides only in the fallback.
 import Foundation  // Date, TimeInterval (F4c)
@@ -132,7 +132,7 @@ public struct DockTracker: Equatable {
         case .detached:
             nodes.removeValue(forKey: event.node.registryID)
         }
-        noteWhetherEmpty(at: now)
+        noteWhetherEmpty(at: now)   // the node leaving may be what empties the controller (M39)
         return state != before
     }
 
