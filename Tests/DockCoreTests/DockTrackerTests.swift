@@ -10,19 +10,19 @@ final class DockTrackerTests: XCTestCase {
 
     /// FR1: before any event the icon must say "not connected", not "unknown".
     func testStartsUndocked() {
-        XCTAssertEqual(DockTracker().state, .undocked)
+        XCTAssertEqual(DockTracker(identifiedBy: .usb).state, .undocked)
     }
 
     /// FR2: the dock attaching is the transition to docked.
     func testDockAttachMakesDocked() {
-        var t = DockTracker()
+        var t = DockTracker(identifiedBy: .usb)
         XCTAssertTrue(t.apply(USBEvent(kind: .attached, device: dock)))
         XCTAssertEqual(t.state, .docked)
     }
 
     /// FR2: the dock detaching is the transition to undocked.
     func testDockDetachMakesUndocked() {
-        var t = DockTracker()
+        var t = DockTracker(identifiedBy: .usb)
         t.apply(USBEvent(kind: .attached, device: dock))
         XCTAssertTrue(t.apply(USBEvent(kind: .detached, device: dock)))
         XCTAssertEqual(t.state, .undocked)
@@ -30,7 +30,7 @@ final class DockTrackerTests: XCTestCase {
 
     /// FR2: other devices on the dock never move the dock state.
     func testUnrelatedDeviceDoesNotChangeState() {
-        var t = DockTracker()
+        var t = DockTracker(identifiedBy: .usb)
         XCTAssertFalse(t.apply(USBEvent(kind: .attached, device: keyboard)))
         XCTAssertEqual(t.state, .undocked)
         t.apply(USBEvent(kind: .attached, device: dock))
@@ -41,7 +41,7 @@ final class DockTrackerTests: XCTestCase {
     /// FR2: a replug can enumerate the new entry before the old one terminates; the
     /// tracker must not flash "undocked" in between.
     func testTwoMatchingEntriesStayDockedUntilBothLeave() {
-        var t = DockTracker()
+        var t = DockTracker(identifiedBy: .usb)
         t.apply(USBEvent(kind: .attached, device: dock))
         XCTAssertFalse(t.apply(USBEvent(kind: .attached, device: dock2)))
         XCTAssertFalse(t.apply(USBEvent(kind: .detached, device: dock)))
@@ -52,7 +52,7 @@ final class DockTrackerTests: XCTestCase {
 
     /// FR9: the dock's USB location is known while docked and not otherwise.
     func testDockLocationFollowsPresence() {
-        var t = DockTracker()
+        var t = DockTracker(identifiedBy: .usb)
         XCTAssertNil(t.dockLocationID)
         t.apply(USBEvent(kind: .attached, device: dock))
         XCTAssertEqual(t.dockLocationID, 0x0214_8000)
@@ -63,7 +63,7 @@ final class DockTrackerTests: XCTestCase {
     /// FR1: a duplicate attach or a detach of something never seen is not a transition,
     /// so the icon is not redrawn for nothing.
     func testApplyReportsChangeOnlyOnTransition() {
-        var t = DockTracker()
+        var t = DockTracker(identifiedBy: .usb)
         XCTAssertFalse(t.apply(USBEvent(kind: .detached, device: dock)))
         XCTAssertTrue(t.apply(USBEvent(kind: .attached, device: dock)))
         XCTAssertFalse(t.apply(USBEvent(kind: .attached, device: dock)))

@@ -1,8 +1,8 @@
 # F1b — The dock is its Thunderbolt node
 
-Created: 2026-12-27 10:05 -06:00 · Edited: 2026-12-27 10:05 -06:00
+Created: 2026-12-27 10:05 -06:00 · Edited: 2026-12-27 10:40 -06:00
 
-**Status:** gate crossed 2026-12-27 ("let's go"), D43 and D44 ratified as recommended; building · **Milestone:** MVP · **Owner:** agent · **Retrofit of:** F1 · **Delivers:** FR1, FR2 and FR5 as they were meant, through D31 pulled into MVP (D43)
+**Status:** gate crossed 2026-12-27 ("let's go"), D43 and D44 ratified as recommended; T1 two of three checks and T2 built; T3 and T4 wait on F9 · **Milestone:** MVP · **Owner:** agent · **Retrofit of:** F1 · **Delivers:** FR1, FR2 and FR5 as they were meant, through D31 pulled into MVP (D43)
 
 Learning level 5% (D6); every task is `owner: agent`. A defect in shipped behaviour, but the fix changes how FR2 recognises the dock and lands a v1.5 decision early, so it waits at a gate (G10) and is not started as a plain defect fix.
 
@@ -24,8 +24,8 @@ Read 2026-12-27 09:55, 22 hours on: `ioreg -p IOUSB` shows only the USB 3 side u
 What followed from the one wrong answer:
 
 1. **The hold was released while the dock was attached**, and stayed released. The Mac went back into the sleep loop the hold exists to stop, and lost the drives twice.
-2. **After 30 seconds the controller was forgotten** (D39), so every later line lacks `dock=true`: the two losses are not in the counters and raised no notification.
-3. **The Dock Volumes menu is empty** with three dock drives mounted (`AppDelegate.dockVolumes` needs `tracker.dockLocationID`).
+2. **The controller was forgotten once it emptied for more than 30 seconds** (D39), which the 23:23 loss did (53 s). That loss was still marked `dock=true`; everything after it was not, so the morning loss is not in the counters and raised no notification. (Corrected 2026-12-27: the first draft said both losses went unmarked.)
+3. **The Dock Volumes menu was empty** with three dock drives mounted (`AppDelegate.dockVolumes` needs `tracker.dockLocationID`).
 4. **A launch in this state never docks at all.**
 
 ## What the registry offers (read 2026-12-27, dock half-dead)
@@ -123,6 +123,27 @@ F9 (PR #22) is open and edits `AppDelegate.handle(USBEvent)` and the register. T
 | T3 | the lines after `app.launch` in `events.jsonl`; `pmset -g assertions`; the owner's report of the banner and the menu |
 | The defect itself | if the USB 2 side is ever gone again with the new build installed: `pmset -g assertions` still shows the hold. It cannot be produced on demand; the fixture stands in until then |
 | NFR7 | `grep -rn "import AppKit" Sources/DockCore` empty |
+
+## Evidence
+
+2026-12-27.
+
+| Check | Result | How |
+|---|---|---|
+| T1: a sandboxed app can see the node | **pass** — `sandbox container: com.martingleason.dockwatch.tbprobe`; `match IOThunderboltSwitch attach: kr=0`; `TB attach id=0x100065211 vendor=0x1532 model=0x122e uid=0x8087a781c9203800 depth=1 name=Thunderbolt 4 Dock port=acio2`; the Mac's three own ports listed beside it (`vendor=0x0001`, `acio0` to `acio2`) | a scratch probe, hardened, ad-hoc signed with `Resources/DockWatch.entitlements` (App Sandbox only), run 10:25; not kept in the repository |
+| T1: the port pairing on all three ports | **pass** — `acio0`, `acio1`, `acio2` beside `usb-drd0`, `usb-drd1`, `usb-drd2`, whose controllers are `AppleT6000USBXHCI@00000000`, `@01000000`, `@02000000` | `ioreg -p IOService -w0 -l`, the `+-o` lines |
+| T1: what the node does at a pull and at a reset | **not yet seen.** The probe is watching until 22:25 tonight; the node's registry ID did change across the owner's replug (`0x100064b26` → `0x100065211`), so it leaves at a pull | the probe's log; the owner's ten-second pull |
+| T2: whole suite | **pass** — `Executed 98 tests, with 0 failures`; floor raised 88 → 98 | `swift test` |
+| T2: the 2026-12-26 sequence | **pass** — docked and held through the loss and at 23:23, with the node staying and with the node gone for the 3.4 s of the reset; the same sequence in the fallback loses the hold, as the installed app did | `swift test --filter ThunderboltDockTests` |
+| M32 state from the USB device (the defect) | **run** — 4 failures / 1 test | `scripts/mutate.sh M32` |
+| M33 node matched on vendor alone | **run** — 2 failures / 1 test | `scripts/mutate.sh M33` |
+| M34 controller from the USB device | **run** — 3 failures / 1 test | `scripts/mutate.sh M34` |
+| M35 the USB numbers alone count | **run** — 2 failures / 1 test | `scripts/mutate.sh M35` |
+| M14, M21, M24 after their code moved | **run** — 2, 4 and 1 failures / 1 test | `scripts/mutate.sh M14` · `M21` · `M24` |
+
+**Where the build stands:** T2 is in. The app still runs the tracker in its fallback (`DockTracker(identifiedBy: .usb)`), so the installed behaviour has not changed. T3 switches it, after F9 merges and this branch is rebased.
+
+**A deviation, said plainly:** T2 was built before T1's third check. The plan said all three first. The check that could have stopped the plan (the sandbox) passed; the third decides only which of T2's two fixtures is the true one, and both are tested.
 
 -----
 

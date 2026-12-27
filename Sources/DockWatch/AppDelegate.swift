@@ -13,7 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var volumes: VolumeMonitor!
     private var sleep: SleepMonitor!
     private var power: PowerMonitor!
-    private var tracker = DockTracker()
+    private var tracker = DockTracker(identifiedBy: .usb)   // F1b-T3 moves the app to the Thunderbolt node
     private var policy = HoldPolicy()
     private let assertion = AssertionController()
     private let ejector = VolumeEjector()
