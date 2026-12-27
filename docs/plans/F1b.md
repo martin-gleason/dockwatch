@@ -1,0 +1,129 @@
+# F1b — The dock is its Thunderbolt node
+
+Created: 2026-12-27 10:05 -06:00 · Edited: 2026-12-27 10:05 -06:00
+
+**Status:** gate crossed 2026-12-27 ("let's go"), D43 and D44 ratified as recommended; building · **Milestone:** MVP · **Owner:** agent · **Retrofit of:** F1 · **Delivers:** FR1, FR2 and FR5 as they were meant, through D31 pulled into MVP (D43)
+
+Learning level 5% (D6); every task is `owner: agent`. A defect in shipped behaviour, but the fix changes how FR2 recognises the dock and lands a v1.5 decision early, so it waits at a gate (G10) and is not started as a plain defect fix.
+
+## The defect, as the log has it
+
+The app decides "docked" from one USB device, `0x1532:0x122E` "Thunderbolt 4 Dock", which sits on the dock's USB 2 side (`DockIdentity`, `DockTracker.state`). RR14 named this on 2026-10-18 and F3 accepted it on the reasoning that the device only flickers for seconds. On 2026-12-26 it did not come back.
+
+| Time (CST) | `events.jsonl` and `pmset -g log` |
+|---|---|
+| 2026-12-26 11:42:28 | display on after 5 min off |
+| 11:42:29 | the whole dock USB tree detaches in 50 ms; `hold.off` |
+| 11:42:32 → 11:43:29 | the USB 3 side returns (hubs, LAN, drive bridge), three volumes remount. The USB 2 root hub, `0x122E`, the Chroma, the watch cable and the keyboard chain never do |
+| 14:03:25 | first idle sleep; 17 dark wakes follow, 4 of them `acdetach` |
+| 23:23:29 | at a dark wake: USB 3 side and three volumes gone; back 53 s later, volumes 6 to 27 min later |
+| 2026-12-27 09:47:50 | at the full wake: the same loss again |
+
+Read 2026-12-27 09:55, 22 hours on: `ioreg -p IOUSB` shows only the USB 3 side under controller `0x02`; `system_profiler SPThunderboltDataType` shows the dock connected at 40 Gb/s; `pmset -g assertions` shows no DockWatch hold; the app (pid 4195) is running with the toggle on.
+
+What followed from the one wrong answer:
+
+1. **The hold was released while the dock was attached**, and stayed released. The Mac went back into the sleep loop the hold exists to stop, and lost the drives twice.
+2. **After 30 seconds the controller was forgotten** (D39), so every later line lacks `dock=true`: the two losses are not in the counters and raised no notification.
+3. **The Dock Volumes menu is empty** with three dock drives mounted (`AppDelegate.dockVolumes` needs `tracker.dockLocationID`).
+4. **A launch in this state never docks at all.**
+
+## What the registry offers (read 2026-12-27, dock half-dead)
+
+- The dock is an `IOThunderboltSwitch` (class `IOThunderboltSwitchIntelJHL8440`) with `"Device Vendor ID" = 5426` (`0x1532`), `"Device Model ID" = 4654` (`0x122E`), `"Device Model Name" = "Thunderbolt 4 Dock"`, a stable `"UID"`, `"Depth" = 1`. It is present now, with the USB 2 side gone.
+- Its registry path runs through `acio2`. The dock's USB devices are **not** below it: they hang off the Mac's own controller `usb-drd2` → `AppleT6000USBXHCI@02000000`, top byte `0x02`. The pairing is the port number (`acio2` ↔ `usb-drd2` ↔ `0x02`), not ancestry.
+- So D31's wording, "judge membership below that node", cannot be built as written. What can: the Thunderbolt node says the dock is here and which port it is on; the controller byte for that port says which USB devices are its own. D43 restates D31 with that correction.
+
+**Not known yet:** whether the Thunderbolt node itself leaves and returns at each of the dock's resets (its registry ID today is close to the IDs of the USB hubs that re-attached at 09:47:53, which suggests it does), and whether a sandboxed app may match `IOThunderboltSwitch`. T1 finds out before anything is built on either.
+
+## What the user gets
+
+- **Docked means the Thunderbolt node is present.** The hold, the ring, the counters, `dock=true` and the Dock Volumes menu all follow that. Half the dock's USB tree can vanish and the Mac stays held.
+- A launch with the USB 2 side already gone is docked.
+- When the USB 2 side goes and the node stays, the existing loss notification fires for the devices that went ("Dropped from the dock: …"), not "Dock disconnected".
+- Two new log lines, `thunderbolt.attached` and `thunderbolt.detached`, with the node's UID. They also answer an open diagnostic question: is a dock reset the Thunderbolt link dropping, or only the USB controllers inside the dock?
+
+Nothing here stops the dock resetting. The app still only holds an assertion on the Mac.
+
+## Design
+
+- **`ThunderboltDockDescriptor`** (DockCore, plain values): vendor, model, UID, registry ID, controller byte.
+- **`ThunderboltMonitor`** (DockCore, IOKit, shaped like `USBMonitor`): first-match and terminated notifications on `IOThunderboltSwitch`, one initial event per node already present, no timer (NFR2). It reads the four properties and walks the parents to the `acio<N>` entry for the controller byte.
+- **`DockIdentity.matches(_: ThunderboltDockDescriptor)`**: same two numbers, read from the Thunderbolt node. The USB match stays, used only by the fallback below.
+- **`DockTracker`** gains `apply(_: ThunderboltEvent, at:)`. `state` is "a matching Thunderbolt node is present". `dockLocationID` becomes the controller from that node. The 30-second memory (D39) and the whole-launch-batch judgement stay, keyed on the node leaving. Still pure; time passed in.
+- **`AppDelegate`**: the Thunderbolt monitor starts before the USB monitor, so the launch batch is judged against a known dock. `handle(ThunderboltEvent)` is where `policy.apply(.dockChanged)`, the arrival announcement and `losses.dockDetached()` now fire; `handle(USBEvent)` keeps only the per-device paths. `dockVolumes()` reads the tracker's controller as before.
+- **Fallback.** If the Thunderbolt monitor fails to start, the tracker runs on the USB device as it does today and the menu's problem line says so. A dock the app cannot see by Thunderbolt must not mean a dock never held.
+- **RR14's policy is unchanged:** the hold follows the tracker exactly, no grace period. If the node blinks for four seconds at a reset, the log shows `hold.off` / `hold.on` four seconds apart, as it does today.
+
+## Decisions asked for at the gate (all three ratified as recommended, 2026-12-27)
+
+| ID | Question | Agent's recommendation |
+|---|---|---|
+| D43 | D31 lands in MVP, corrected: the dock is its Thunderbolt node; membership is the USB controller paired with that node's port. FR2 says "recognised by its USB vendor and product ID"; this is a delta to it. | Yes |
+| D43, second half | Is the USB device `0x122E` alone, with no Thunderbolt node, a dock? | **No.** That is what D31 and RR20 asked for (a USB gadget with the dock's IDs cannot pass), and this dock on this Mac is always USB4. The cost: on a cable that carries USB only, the app would say "not connected". |
+| D44 | Two log kinds beyond FR3's list, `thunderbolt.attached` and `thunderbolt.detached`. | Yes; droppable without touching the rest |
+
+## Tasks
+
+Serial: T2 to T4 all meet in `DockTracker` and `AppDelegate`.
+
+### F1b-T1 — What the Thunderbolt node does (a probe, no product code)
+
+Owner: agent · Delivers nothing user-visible (foundational) · Checkpoint, each recorded in this file before T2 starts:
+
+- a sandboxed, hardened, ad-hoc signed probe built like the app matches `IOThunderboltSwitch`, prints the Razer node's vendor, model and UID, and derives controller `0x02`. If the sandbox refuses, the plan stops here and returns to the owner;
+- the same probe left watching through one pull of the cable by the owner and, if one happens, one reset: does the node terminate, and how long before the first USB device;
+- whether `acio<N>` → controller byte holds on the Mac's other two ports (read from the registry; nothing needs plugging in).
+
+### F1b-T2 — The tracker follows the node, pure
+
+Owner: agent · Checkpoint: `swift test` — the 2026-12-26 11:42 sequence as a recorded fixture (real log lines for USB and volumes, the node's events from T1's findings): the tracker stays docked through it, `HoldPolicy` never releases, and the three volumes of the 23:23 loss are judged the dock's. A launch batch with no `0x122E` USB device and the node present is docked. The existing pull fixture still reads `dockDisconnected(devices: 17, volumes: 4)`.
+
+### F1b-T3 — The monitor and the wiring
+
+Owner: agent · Checkpoint: from the rebuilt installed app with the dock attached: the ring is in colour, `hold.on` follows `app.launch`, `pmset -g assertions | grep DockWatch` shows the hold, the three volumes are under Dock Volumes, and every device on controller `0x02` is logged `dock=true`. The owner pulls the cable: `hold.off` within five seconds (FR5), one "Dock disconnected" banner.
+
+### F1b-T4 — The fallback and the log lines
+
+Owner: agent · Checkpoint: with the monitor's start forced to fail in a debug build, the app docks on the USB device and the menu says why; `thunderbolt.attached` appears at launch and at a re-dock (dropped if D44 is not ratified).
+
+## Mutations (proposed; run before the review)
+
+| ID | Break | Caught by |
+|---|---|---|
+| M32 | `state` from the USB device again (the defect) | the 2026-12-26 fixture |
+| M33 | Match the Thunderbolt node on vendor alone | a second Razer node in `DockIdentityTests` |
+| M34 | Take the controller from the USB device, not the node | the launch with no `0x122E` device |
+| M35 | A USB `0x122E` with no node counts as docked (outside the fallback) | the spoof test, RR20 |
+
+M27 to M31 are on the open F9 branch; these start after them.
+
+## Not in scope
+
+- A menu line or icon state for "docked, USB 2 side missing". FR1 names three states. If wanted, a `D<n>`.
+- Any grace period on the hold (RR14's policy stands).
+- Bringing the missing side back. Only a replug has ever done it, and the app cannot replug.
+- Why the dock resets at a display wake (D38, O22). Arm B was never read and its window has left the power log; it has to be run again.
+- A5, A6, A7.
+
+## Risks touched
+
+RR14 (this is its fix), RR20 (closed by the second half of D43 if ratified as recommended), RR4 (unchanged: the dock still resets), RR12 (the sandbox, for a new IOKit class; T1).
+
+## Order against F9
+
+F9 (PR #22) is open and edits `AppDelegate.handle(USBEvent)` and the register. This branch is cut from `main` without it. F9 merges first and this is rebased on it; the arrival announcement then moves to `handle(ThunderboltEvent)` with the dock-changed path.
+
+## Evidence required before the review
+
+| Check | How |
+|---|---|
+| T1 | the probe's output pasted here, with the entitlements it was signed with |
+| T2 | `swift test` summary line; floor raised; `scripts/mutate.sh M32` to `M35`, each seen red |
+| T3 | the lines after `app.launch` in `events.jsonl`; `pmset -g assertions`; the owner's report of the banner and the menu |
+| The defect itself | if the USB 2 side is ever gone again with the new build installed: `pmset -g assertions` still shows the hold. It cannot be produced on demand; the fixture stands in until then |
+| NFR7 | `grep -rn "import AppKit" Sources/DockCore` empty |
+
+-----
+
+#AI/Claude
