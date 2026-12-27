@@ -1,8 +1,8 @@
 # F1b — The dock is its Thunderbolt node
 
-Created: 2026-12-27 10:05 -06:00 · Edited: 2026-12-27 10:40 -06:00
+Created: 2026-12-27 10:05 -06:00 · Edited: 2026-12-27 11:20 -06:00
 
-**Status:** gate crossed 2026-12-27 ("let's go"), D43 and D44 ratified as recommended; T1 two of three checks and T2 built; T3 and T4 wait on F9 · **Milestone:** MVP · **Owner:** agent · **Retrofit of:** F1 · **Delivers:** FR1, FR2 and FR5 as they were meant, through D31 pulled into MVP (D43)
+**Status:** gate crossed 2026-12-27 ("let's go"), D43 and D44 ratified as recommended; T1 (all but a natural reset) and T2 built; T3 and T4 wait on F9 · **Milestone:** MVP · **Owner:** agent · **Retrofit of:** F1 · **Delivers:** FR1, FR2 and FR5 as they were meant, through D31 pulled into MVP (D43)
 
 Learning level 5% (D6); every task is `owner: agent`. A defect in shipped behaviour, but the fix changes how FR2 recognises the dock and lands a v1.5 decision early, so it waits at a gate (G10) and is not started as a plain defect fix.
 
@@ -132,7 +132,8 @@ F9 (PR #22) is open and edits `AppDelegate.handle(USBEvent)` and the register. T
 |---|---|---|
 | T1: a sandboxed app can see the node | **pass** — `sandbox container: com.martingleason.dockwatch.tbprobe`; `match IOThunderboltSwitch attach: kr=0`; `TB attach id=0x100065211 vendor=0x1532 model=0x122e uid=0x8087a781c9203800 depth=1 name=Thunderbolt 4 Dock port=acio2`; the Mac's three own ports listed beside it (`vendor=0x0001`, `acio0` to `acio2`) | a scratch probe, hardened, ad-hoc signed with `Resources/DockWatch.entitlements` (App Sandbox only), run 10:25; not kept in the repository |
 | T1: the port pairing on all three ports | **pass** — `acio0`, `acio1`, `acio2` beside `usb-drd0`, `usb-drd1`, `usb-drd2`, whose controllers are `AppleT6000USBXHCI@00000000`, `@01000000`, `@02000000` | `ioreg -p IOService -w0 -l`, the `+-o` lines |
-| T1: what the node does at a pull and at a reset | **not yet seen.** The probe is watching until 22:25 tonight; the node's registry ID did change across the owner's replug (`0x100064b26` → `0x100065211`), so it leaves at a pull | the probe's log; the owner's ten-second pull |
+| T1: what the node does when the dock loses power | **seen** — the owner pulled the dock's power cable at 11:16:41 and restored it 21 s later. The node terminated 69 ms after the first USB detach, after the USB 3 side and before the USB 2 side; it came back first, 0.2 s before the first USB device and 1.1 s before the USB `0x122E`, with a new registry ID (`0x100067657`) and the same UID. Every USB detach and attach of the dock sat within 160 ms of the node leaving and within 16 s of it returning | the probe's log, 17:16:38Z to 17:17:19Z; the app's `hold.off` 17:16:41.495Z and `hold.on` 17:17:03.993Z agree |
+| T1: what the node does at one of the dock's own resets | **not yet seen.** The probe watches until 22:26 | the probe's log |
 | T2: whole suite | **pass** — `Executed 98 tests, with 0 failures`; floor raised 88 → 98 | `swift test` |
 | T2: the 2026-12-26 sequence | **pass** — docked and held through the loss and at 23:23, with the node staying and with the node gone for the 3.4 s of the reset; the same sequence in the fallback loses the hold, as the installed app did | `swift test --filter ThunderboltDockTests` |
 | M32 state from the USB device (the defect) | **run** — 4 failures / 1 test | `scripts/mutate.sh M32` |
